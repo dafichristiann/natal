@@ -1988,6 +1988,7 @@
       const parLensMaterials = [];
       const ceilingLightMats = [];
       const ledPointMats = [];
+      const ledPointAnimations = [];
       const starEmissiveMats = [];
       let podiumGroup, highlightRing;
       let mainConceptGroups = { 1: null, 2: null, 3: null, 4: null };
@@ -1998,6 +1999,8 @@
       let pinsVisible = true;
       let podiumTargetX = 0;
       let highlightPulse = 0;
+      let ledAnimationTime = 0;
+      let ledAnimationPhase = 0;
       const conceptNames = {
         1: "Terang Kemuliaan",
         2: "Langit Pengharapan",
@@ -2361,7 +2364,7 @@
       // =========================================================================
       // 8. HELPER PEMBUAT ORNAMEN RINGAN & THREE.POINTS LED
       // =========================================================================
-      function createLedPoints(positionsArray, colorHex, size) {
+      function createLedPoints(positionsArray, colorHex, size, animationOptions) {
         const geo = new THREE.BufferGeometry();
         geo.setAttribute("position", new THREE.Float32BufferAttribute(positionsArray, 3));
         const mat = new THREE.PointsMaterial({
@@ -2371,6 +2374,14 @@
           opacity: 0.96
         });
         ledPointMats.push(mat);
+        const options = animationOptions || {};
+        ledPointAnimations.push({
+          material: mat,
+          phase: options.phase === undefined ? ledAnimationPhase++ * 0.71 : options.phase,
+          speed: options.speed || 1,
+          minOpacity: options.minOpacity || 0.62,
+          maxOpacity: options.maxOpacity || 0.98
+        });
         return new THREE.Points(geo, mat);
       }
 
@@ -2400,8 +2411,10 @@
         parent.add(new THREE.LineSegments(wireGeo, wireMat));
 
         // Soft warm halo + bright LED core
-        parent.add(createLedPoints(bulbPts, bulbColor || 0xfef08a, (bulbSize || 0.11) * 1.55));
-        parent.add(createLedPoints(bulbPts, 0xffffff, (bulbSize || 0.11) * 0.72));
+        const phase = ledAnimationPhase++ * 0.71;
+        const animation = { phase: phase, speed: 0.82, minOpacity: 0.56, maxOpacity: 0.98 };
+        parent.add(createLedPoints(bulbPts, bulbColor || 0xfef08a, (bulbSize || 0.11) * 1.55, animation));
+        parent.add(createLedPoints(bulbPts, 0xffffff, (bulbSize || 0.11) * 0.72, animation));
       }
 
       // Puffed Glossy Metallic Gold Foil Star Balloon (Balon Foil Bintang 45cm — matches Shopee photo)
@@ -2947,7 +2960,7 @@
           housing.rotation.x = -0.35;
           scene.add(housing);
 
-          const lensMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+          const lensMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.9 });
           const lens = new THREE.Mesh(new THREE.CircleGeometry(0.11, 10), lensMat);
           lens.position.set(px, 1.07, -9.19);
           lens.rotation.x = -Math.PI / 2 - 0.35;
@@ -4740,7 +4753,19 @@
 
       function animate() {
         if (document.hidden) return;
-         requestAnimationFrame(animate);
+          requestAnimationFrame(animate);
+
+         if (!motionReduced) {
+           ledAnimationTime = performance.now() * 0.001;
+           ledPointAnimations.forEach(function (entry) {
+             const wave = (Math.sin(ledAnimationTime * entry.speed * 2.15 + entry.phase) + Math.sin(ledAnimationTime * entry.speed * 3.7 + entry.phase * 1.7) * 0.28) / 1.28;
+             const amount = wave * 0.5 + 0.5;
+             entry.material.opacity = entry.minOpacity + (entry.maxOpacity - entry.minOpacity) * amount;
+           });
+           parLensMaterials.forEach(function (mat, index) {
+             mat.opacity = 0.68 + (Math.sin(ledAnimationTime * 1.35 + index * 0.62) * 0.5 + 0.5) * 0.26;
+           });
+         }
 
          const damp = motionReduced ? 0.22 : 0.085;
         camState.target.lerp(camState.desiredTarget, damp);
