@@ -3137,23 +3137,6 @@
               sPuff.position.set(x, 0.88, -7.52);
               mg.add(sPuff);
             }
-
-             // Simple Bethlehem facade around the shared manger: timber posts, gable roof, and star.
-             const stableWood = new THREE.MeshStandardMaterial({ color: 0x7c4a2d, roughness: 0.88 });
-             const stableRoof = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72 });
-             [-2.58, -1.42].forEach(function (sx) {
-               const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.65, 0.12), stableWood);
-               post.position.set(sx, 1.68, -8.04);
-               mg.add(post);
-             });
-             const roof = new THREE.Mesh(new THREE.ConeGeometry(0.86, 1.7, 3), stableRoof);
-             roof.rotation.y = Math.PI / 2;
-             roof.scale.set(1, 0.7, 0.65);
-             roof.position.set(-2.0, 2.72, -8.04);
-             mg.add(roof);
-             const bethlehemStar = createStar3D(0.28, 0xfef08a, 0xfacc15);
-             bethlehemStar.position.set(-2.0, 3.52, -8.0);
-             mg.add(bethlehemStar);
            }
 
           // Classic Christmas-only treatment: pine rails, wreaths, banners, bunting, and stars.
