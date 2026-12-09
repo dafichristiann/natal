@@ -2233,7 +2233,10 @@
           gold: { main: 0xfacc15, accent: 0xfef08a, cutout: 0xffffff },
           blue: { main: 0x1d4ed8, accent: 0x60a5fa, cutout: 0xf8fafc },
           silver: { main: 0xe2e8f0, accent: 0xffffff, cutout: 0xffffff },
-          green: { main: 0x16a34a, accent: 0x4ade80, cutout: 0xffffff }
+          green: { main: 0x16a34a, accent: 0x4ade80, cutout: 0xffffff },
+          snow_green: { main: 0x064e3b, accent: 0xf8fafc, cutout: 0xffffff },
+          cem_green: { main: 0x15803d, accent: 0xf0fdf4, cutout: 0xffffff },
+          snow_gold_star: { main: 0x064e3b, accent: 0xfacc15, cutout: 0xfef08a }
         };
         const cfg = typeof themeOrSnow === "string" && palette[themeOrSnow] ? palette[themeOrSnow] : palette.green;
         const mainMat = new THREE.MeshStandardMaterial({
@@ -2510,6 +2513,208 @@
       }
 
       // =========================================================================
+      // 8B. HELPER MODEL 3D PRODUK SHOPEE (BANNER, BUNTING, WREATH, BINTANG SLINGER)
+      // =========================================================================
+      // 1) Banner "MERRY CHRISTMAS" Plaid Merah-Hijau 2 Baris (Shopee Image 4)
+      function createShopeeBannerMerryChristmas(scale) {
+        const g = new THREE.Group();
+        const s = scale || 1;
+        const rows = [
+          { items: ["*", "M", "E", "R", "R", "Y", "*"], y: 0.24 },
+          { items: ["C", "H", "R", "I", "S", "T", "M", "A", "S"], y: -0.22 }
+        ];
+        const cordMat = new THREE.LineBasicMaterial({ color: 0x1f2937 });
+
+        rows.forEach(function (row) {
+          const count = row.items.length;
+          const stepX = 0.34 * s;
+          const totalW = (count - 1) * stepX;
+          const cordPts = [
+            new THREE.Vector3(-totalW / 2 - 0.22 * s, row.y * s + 0.14 * s, 0),
+            new THREE.Vector3(totalW / 2 + 0.22 * s, row.y * s + 0.14 * s, 0)
+          ];
+          g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cordPts), cordMat));
+
+          row.items.forEach(function (ch, idx) {
+            const c = document.createElement("canvas");
+            c.width = 128;
+            c.height = 160;
+            const ctx = c.getContext("2d");
+            const isRed = idx % 2 === 0;
+            ctx.fillStyle = isRed ? "#b91c1c" : "#15803d";
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(128, 0);
+            ctx.lineTo(128, 152);
+            ctx.lineTo(64, 126);
+            ctx.lineTo(0, 152);
+            ctx.closePath();
+            ctx.fill();
+
+            // Tartan plaid lines
+            ctx.strokeStyle = isRed ? "rgba(69,10,10,0.45)" : "rgba(5,46,22,0.5)";
+            ctx.lineWidth = 6;
+            for (let k = 16; k < 128; k += 28) {
+              ctx.beginPath();
+              ctx.moveTo(k, 0);
+              ctx.lineTo(k, 145);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(0, k);
+              ctx.lineTo(128, k);
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = "#ffffff";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            if (ch === "*") {
+              ctx.font = "bold 72px sans-serif";
+              ctx.fillText("❄", 64, 68);
+            } else {
+              ctx.font = "bold 84px sans-serif";
+              ctx.fillText(ch, 64, 68);
+            }
+
+            const tex = new THREE.CanvasTexture(c);
+            const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide });
+            const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.28 * s, 0.35 * s), mat);
+            flag.position.set(-totalW / 2 + idx * stepX, row.y * s, 0);
+            g.add(flag);
+          });
+        });
+        return g;
+      }
+
+      // 2) Triangle Flag Bunting Merah-Hijau 5m (Shopee Image 5)
+      function createShopeeTriangleBunting(parent, p1, p2, sagAmp, flagCount) {
+        const v1 = new THREE.Vector3(p1[0], p1[1], p1[2]);
+        const v2 = new THREE.Vector3(p2[0], p2[1], p2[2]);
+        const count = flagCount || 18;
+        const amp = sagAmp !== undefined ? sagAmp : 0.42;
+        const pts = [];
+        for (let i = 0; i <= 24; i++) {
+          const t = i / 24;
+          const pt = new THREE.Vector3().lerpVectors(v1, v2, t);
+          pt.y -= Math.sin(t * Math.PI) * amp;
+          pts.push(pt);
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const cordMat = new THREE.LineBasicMaterial({ color: 0xdc2626 });
+        parent.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(32)), cordMat));
+
+        const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.65, side: THREE.DoubleSide });
+        const greenMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65, side: THREE.DoubleSide });
+        const emblemMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide });
+        const triGeo = new THREE.BufferGeometry();
+        triGeo.setAttribute(
+          "position",
+          new THREE.Float32BufferAttribute([-0.14, 0, 0, 0.14, 0, 0, 0, -0.28, 0], 3)
+        );
+        triGeo.computeVertexNormals();
+
+        for (let f = 1; f < count; f++) {
+          const t = f / count;
+          const pt = curve.getPointAt(t);
+          const tan = curve.getTangentAt(t);
+          const isGreen = f % 2 === 1;
+          const tri = new THREE.Mesh(triGeo, isGreen ? greenMat : redMat);
+          tri.position.copy(pt);
+          tri.rotation.y = Math.atan2(-tan.z, tan.x);
+          parent.add(tri);
+          if (isGreen) {
+            const dot = new THREE.Mesh(new THREE.CircleGeometry(0.036, 6), emblemMat);
+            dot.position.set(pt.x, pt.y - 0.11, pt.z + 0.004);
+            dot.rotation.y = tri.rotation.y;
+            parent.add(dot);
+          }
+        }
+      }
+
+      // 3) DIY Christmas Wreath Snow-Green + LED + Pita Merah + Lonceng & Kado Mini (Shopee Image 6)
+      function createShopeeChristmasWreath(radius) {
+        const g = new THREE.Group();
+        const r = radius || 0.34;
+        const pineDarkMat = new THREE.MeshStandardMaterial({ color: 0x064e3b, roughness: 0.75 });
+        const snowTipMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.068, 10, 28), pineDarkMat);
+        g.add(ring);
+
+        const needleGeo = new THREE.BoxGeometry(0.022, 0.14, 0.008);
+        const ledPts = [];
+        for (let i = 0; i < 36; i++) {
+          const ang = (i / 36) * Math.PI * 2;
+          const cx = Math.cos(ang) * r;
+          const cy = Math.sin(ang) * r;
+          for (let k = 0; k < 2; k++) {
+            const n = new THREE.Mesh(needleGeo, (i + k) % 2 === 0 ? pineDarkMat : snowTipMat);
+            n.position.set(cx + Math.cos(ang + k) * 0.03, cy + Math.sin(ang + k) * 0.03, 0.02);
+            n.rotation.set(k * 0.5, i * 0.6, ang + k * 0.9);
+            g.add(n);
+          }
+          if (i % 3 === 0) {
+            ledPts.push(Math.cos(ang) * (r + 0.02), Math.sin(ang) * (r + 0.02), 0.068);
+          }
+        }
+        g.add(createLedPoints(ledPts, 0xfef08a, 0.075));
+
+        const redBow = createJumboBow(0xdc2626);
+        redBow.scale.setScalar(0.58);
+        redBow.position.set(0, r + 0.03, 0.07);
+        g.add(redBow);
+
+        const redBallMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.2, metalness: 0.75 });
+        const greenBallMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.2, metalness: 0.75 });
+        const goldBellMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.22, metalness: 0.85 });
+        const ballGeo = new THREE.SphereGeometry(0.048, 10, 10);
+
+        [
+          { a: 0.35, m: redBallMat },
+          { a: 2.6, m: redBallMat },
+          { a: -0.75, m: greenBallMat }
+        ].forEach(function (b) {
+          const orb = new THREE.Mesh(ballGeo, b.m);
+          orb.position.set(Math.cos(b.a) * r, Math.sin(b.a) * r, 0.07);
+          g.add(orb);
+        });
+
+        const bellGeo = new THREE.ConeGeometry(0.038, 0.068, 10, 1, true);
+        [-0.03, 0.03].forEach(function (dx, idx) {
+          const bell = new THREE.Mesh(bellGeo, goldBellMat);
+          bell.position.set(r * 0.95 + dx, -0.04 - idx * 0.02, 0.075);
+          bell.rotation.z = idx === 0 ? 0.2 : -0.2;
+          g.add(bell);
+        });
+
+        [-1.35, -2.05].forEach(function (ga, idx) {
+          const miniGift = createGiftBox(0.085, 0.085, 0.085, idx === 0);
+          miniGift.position.set(Math.cos(ga) * r, Math.sin(ga) * r - 0.04, 0.07);
+          miniGift.rotation.z = 0.25 * (idx === 0 ? 1 : -1);
+          g.add(miniGift);
+        });
+
+        return g;
+      }
+
+      // 4) Bintang Slinger Natal Berongga (Shopee Image 3)
+      function createShopeeSlingerStar(size, isSnowFrosted) {
+        const g = new THREE.Group();
+        const rOut = size || 0.48;
+        const rIn = rOut * 0.44;
+        const pts = [];
+        for (let i = 0; i <= 10; i++) {
+          const ang = (i * Math.PI) / 5 + Math.PI / 2;
+          const rad = i % 2 === 0 ? rOut : rIn;
+          pts.push([Math.cos(ang) * rad, Math.sin(ang) * rad, 0]);
+        }
+        const theme = isSnowFrosted ? "snow_green" : "green";
+        for (let s = 0; s < 10; s++) {
+          createFluffySlinger(g, pts[s], pts[s + 1], theme, 4, 1, 0);
+        }
+        return g;
+      }
+
+      // =========================================================================
       // 9. PANGGUNG, LAYAR LED, POHON NATAL, KANDANG, PILAR & POJOK AKSI KASIH
       // =========================================================================
       function buildStageAndMainDecor() {
@@ -2735,10 +2940,50 @@
             });
           }
 
-          // Concept-themed Metallic Slingers on Mimbar & Front of Pojok Aksi Kasih Table
+          // Concept-themed Metallic + Shopee Pine Slingers on Mimbar, Outer Stage Bays & Front of Pojok Aksi Kasih Table
           const slingerTheme = cNum === 2 ? "silver" : (cNum === 4 ? "blue" : "gold");
+          const shopeePineTheme = cNum === 1 ? "snow_gold_star" : (cNum === 2 || cNum === 4 ? "snow_green" : "cem_green");
           createFluffySlinger(mg, [-0.01, 1.98, -6.66], [0.71, 1.98, -6.66], slingerTheme, 10);
           createFluffySlinger(mg, [-2.75, 0.78, 7.10], [2.75, 0.78, 7.10], slingerTheme, 36, 5, 0.14);
+          createFluffySlinger(mg, [-2.75, 0.65, 7.12], [2.75, 0.65, 7.12], shopeePineTheme, 34, 5, 0.16);
+
+          // Shopee Outer Stage Pine Slingers framing Stage Side Bays (Images 1, 2, 7)
+          [-6.75, 6.75].forEach(function (sx) {
+            createFluffySlinger(mg, [sx, 5.25, -9.42], [sx, 1.35, -9.42], shopeePineTheme, 22, 3, 0.08);
+          });
+
+          // Shopee Christmas Wreaths on the 2 White Hall Pillars (Image 6) — all 4 designs
+          [-3.5, 3.5].forEach(function (px) {
+            const wFront = createShopeeChristmasWreath(0.32);
+            wFront.position.set(px, 2.65, 3.59);
+            mg.add(wFront);
+            const wBack = createShopeeChristmasWreath(0.30);
+            wBack.rotation.y = Math.PI;
+            wBack.position.set(px, 2.65, 2.81);
+            mg.add(wBack);
+          });
+
+          // Shopee "MERRY CHRISTMAS" Plaid Banner above LED Screen & Pojok Aksi Kasih (Image 4)
+          const stageBanner = createShopeeBannerMerryChristmas(0.88);
+          stageBanner.position.set(0, 5.74, -9.44);
+          mg.add(stageBanner);
+
+          const cornerBanner = createShopeeBannerMerryChristmas(0.68);
+          cornerBanner.position.set(0, 2.26, 7.55);
+          mg.add(cornerBanner);
+
+          // Shopee Triangle Flag Bunting Overhead Swags across the Hall (Image 5)
+          [-3.8, 0.8, 5.2].forEach(function (bz) {
+            createShopeeTriangleBunting(mg, [-6.8, 5.38, bz], [6.8, 5.38, bz], 0.44, 20);
+          });
+
+          // Shopee Slinger Stars flanking Stage Bays (Image 3)
+          const starL = createShopeeSlingerStar(0.46, cNum === 2 || cNum === 4);
+          starL.position.set(-5.6, cNum === 3 ? 4.75 : 4.55, -9.35);
+          mg.add(starL);
+          const starR = createShopeeSlingerStar(0.46, cNum === 1 || cNum === 3);
+          starR.position.set(5.6, cNum === 3 ? 4.75 : 4.55, -9.35);
+          mg.add(starR);
 
           if (cNum === 3 || cNum === 4) {
             [-0.82, 0.82].forEach(function (px) {
