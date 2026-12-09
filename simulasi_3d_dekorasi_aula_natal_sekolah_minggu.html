@@ -2696,7 +2696,7 @@
          const petalGoldMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xd97706, emissiveIntensity: 0.28, roughness: 0.18, metalness: 0.72 });
         const goldCenter = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.4, metalness: 0.75 });
         const petalGeo = new THREE.ConeGeometry(0.075, 0.22, 5);
-        const leafMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.7 });
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0xd97706, emissive: 0x78350f, emissiveIntensity: 0.2, roughness: 0.25, metalness: 0.8 });
         const leafGeo = new THREE.SphereGeometry(0.09, 6, 4);
          for (let i = 0; i < 6; i++) {
            const leaf = new THREE.Mesh(leafGeo, leafMat);
