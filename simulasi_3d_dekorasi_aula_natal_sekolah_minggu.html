@@ -3015,7 +3015,11 @@
           // Concept-themed Metallic + Shopee Pine Slingers on Mimbar, Outer Stage Bays & Front of Pojok Aksi Kasih Table
           const slingerTheme = cNum === 2 ? "silver" : (cNum === 4 ? "blue" : "gold");
           const shopeePineTheme = cNum === 1 ? "snow_gold_star" : (cNum === 2 || cNum === 4 ? "snow_green" : "cem_green");
-          createFluffySlinger(mg, [-0.01, 1.98, -6.66], [0.71, 1.98, -6.66], slingerTheme, 10);
+          const mimbarSlinger = new THREE.Group();
+          createFluffySlinger(mimbarSlinger, [-0.36, 0, 0], [0.36, 0, 0], slingerTheme, 16, 2, 0.09);
+          mimbarSlinger.scale.set(1, 0.58, 0.58);
+          mimbarSlinger.position.set(0.35, 1.97, -6.58);
+          mg.add(mimbarSlinger);
           createFluffySlinger(mg, [-2.75, 0.78, 7.10], [2.75, 0.78, 7.10], slingerTheme, 36, 5, 0.14);
           createFluffySlinger(mg, [-2.75, 0.65, 7.12], [2.75, 0.65, 7.12], shopeePineTheme, 34, 5, 0.16);
 
