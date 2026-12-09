@@ -1286,16 +1286,6 @@
           url: "https://shopee.co.id/jerami-padi-kering-1-kg-untuk-dekorasi-i.1590437417.53710708371"
         },
         {
-          id: "m9",
-          name: "Bunga Poinsettia Glitter Ekonomis (Putih/Gold)",
-          desc: "Bunga kastuba glitter ringan • Kaki kandang Betlehem (2) & sudut mimbar (2).",
-          price: 5700,
-          qty: 4,
-          owned: false,
-          target: "stable",
-          url: "https://shopee.co.id/search?keyword=Poinsettia+Flower+Christmas+Glitter+Putih+Gold"
-        },
-        {
           id: "m10",
           name: "Kertas Kado Motif Natal Gold/Putih (DIY Kotak Kado)",
           desc: "5 lembar motif emas-putih • Bungkus kardus bekas gereja untuk kado pohon & Aksi Kasih.",
@@ -3039,20 +3029,6 @@
           const starR = createShopeeSlingerStar(0.46, cNum === 1 || cNum === 3);
           starR.position.set(5.6, cNum === 3 ? 4.75 : 4.55, -9.35);
           mg.add(starR);
-
-          if (cNum === 3 || cNum === 4) {
-            [-0.82, 0.82].forEach(function (px) {
-              const p = createPoinsettia();
-              p.position.set(-2.0 + px, 0.93, -7.84);
-              mg.add(p);
-            });
-            [-0.32, 0.32].forEach(function (mx) {
-              const mPoin = createPoinsettia();
-              mPoin.scale.set(0.85, 0.85, 0.85);
-              mPoin.position.set(0.35 + mx, 0.94, -6.66);
-              mg.add(mPoin);
-            });
-          }
 
           // Stage-Front Decoration for Concept 1 (Gold & Navy Swags + Warm LEDs) & Concept 2 (Silver Swags + Hanging Snowflakes + Warm LEDs)
           if (cNum === 1) {
