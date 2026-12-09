@@ -2477,43 +2477,64 @@
         return new THREE.Mesh(geo, mat);
       }
 
-      // Wavy, Draped Metallic Foil Tinsel Slinger (berumbai-umbai & bergelombang alami, tidak kaku)
-      function createFluffySlinger(parent, p1, p2, themeOrSnow, tuftCount, waveCount, sagAmp) {
-        const palette = {
-          gold: { main: 0xfacc15, accent: 0xfef08a, cutout: 0xffffff },
-          blue: { main: 0x1d4ed8, accent: 0x60a5fa, cutout: 0xf8fafc },
-          silver: { main: 0xe2e8f0, accent: 0xffffff, cutout: 0xffffff },
-          red: { main: 0xb91c1c, accent: 0xfca5a5, cutout: 0xfef2f2 },
-          green: { main: 0x16a34a, accent: 0x4ade80, cutout: 0xffffff },
-          snow_green: { main: 0x064e3b, accent: 0xf8fafc, cutout: 0xffffff },
-          cem_green: { main: 0x15803d, accent: 0xf0fdf4, cutout: 0xffffff },
-          snow_gold_star: { main: 0x064e3b, accent: 0xfacc15, cutout: 0xfef08a }
+      // Wavy, Draped Metallic Foil Tinsel Slinger (InstancedMesh + cached materials for smooth 60fps)
+      const _slingerPalette = {
+        gold: { main: 0xfacc15, accent: 0xfef08a, cutout: 0xffffff },
+        blue: { main: 0x1d4ed8, accent: 0x60a5fa, cutout: 0xf8fafc },
+        silver: { main: 0xe2e8f0, accent: 0xffffff, cutout: 0xffffff },
+        red: { main: 0xb91c1c, accent: 0xfca5a5, cutout: 0xfef2f2 },
+        green: { main: 0x16a34a, accent: 0x4ade80, cutout: 0xffffff },
+        snow_green: { main: 0x064e3b, accent: 0xf8fafc, cutout: 0xffffff },
+        cem_green: { main: 0x15803d, accent: 0xf0fdf4, cutout: 0xffffff },
+        snow_gold_star: { main: 0x064e3b, accent: 0xfacc15, cutout: 0xfef08a }
+      };
+      const _slingerMatCache = {};
+      let _slingerStripGeo = null;
+      let _slingerDropGeo = null;
+      let _slingerCutoutGeo = null;
+      let _slingerDummy = null;
+
+      function getSlingerMats(themeKey) {
+        if (_slingerMatCache[themeKey]) return _slingerMatCache[themeKey];
+        const cfg = _slingerPalette[themeKey] || _slingerPalette.green;
+        _slingerMatCache[themeKey] = {
+          mainMat: new THREE.MeshStandardMaterial({
+            color: cfg.main,
+            emissive: cfg.main,
+            emissiveIntensity: 0.14,
+            roughness: 0.18,
+            metalness: 0.88,
+            side: THREE.DoubleSide
+          }),
+          accentMat: new THREE.MeshStandardMaterial({
+            color: cfg.accent,
+            emissive: cfg.accent,
+            emissiveIntensity: 0.18,
+            roughness: 0.14,
+            metalness: 0.92,
+            side: THREE.DoubleSide
+          }),
+          cutoutMat: new THREE.MeshStandardMaterial({
+            color: cfg.cutout,
+            emissive: 0xe2e8f0,
+            emissiveIntensity: 0.25,
+            roughness: 0.25,
+            metalness: 0.5,
+            side: THREE.DoubleSide
+          })
         };
-        const cfg = typeof themeOrSnow === "string" && palette[themeOrSnow] ? palette[themeOrSnow] : palette.green;
-        const mainMat = new THREE.MeshStandardMaterial({
-          color: cfg.main,
-          emissive: cfg.main,
-          emissiveIntensity: 0.14,
-          roughness: 0.18,
-          metalness: 0.88,
-          side: THREE.DoubleSide
-        });
-        const accentMat = new THREE.MeshStandardMaterial({
-          color: cfg.accent,
-          emissive: cfg.accent,
-          emissiveIntensity: 0.18,
-          roughness: 0.14,
-          metalness: 0.92,
-          side: THREE.DoubleSide
-        });
-        const cutoutMat = new THREE.MeshStandardMaterial({
-          color: cfg.cutout,
-          emissive: 0xe2e8f0,
-          emissiveIntensity: 0.25,
-          roughness: 0.25,
-          metalness: 0.5,
-          side: THREE.DoubleSide
-        });
+        return _slingerMatCache[themeKey];
+      }
+
+      function createFluffySlinger(parent, p1, p2, themeOrSnow, tuftCount, waveCount, sagAmp) {
+        const themeKey = typeof themeOrSnow === "string" && _slingerPalette[themeOrSnow] ? themeOrSnow : "green";
+        const mats = getSlingerMats(themeKey);
+        if (!_slingerStripGeo) {
+          _slingerStripGeo = new THREE.BoxGeometry(0.026, 0.22, 0.005);
+          _slingerDropGeo = new THREE.BoxGeometry(0.02, 0.16, 0.004);
+          _slingerCutoutGeo = new THREE.CircleGeometry(0.04, 6);
+          _slingerDummy = new THREE.Object3D();
+        }
 
         const v1 = new THREE.Vector3(p1[0], p1[1], p1[2]);
         const v2 = new THREE.Vector3(p2[0], p2[1], p2[2]);
@@ -2530,11 +2551,9 @@
           const t = s / samples;
           const pt = new THREE.Vector3().lerpVectors(v1, v2, t);
           if (isVertical) {
-            // Soft S-curve sway for vertical hangings
             pt.x += Math.sin(t * Math.PI * waves) * amp;
             pt.z += Math.cos(t * Math.PI * waves) * (amp * 0.5);
           } else {
-            // Natural scalloped gravity drape (bergelombang ke bawah seperti rumbai gantung)
             const scallop = Math.abs(Math.sin(t * Math.PI * waves));
             pt.y -= scallop * amp;
             pt.z += Math.sin(t * Math.PI * waves * 2) * (amp * 0.25);
@@ -2545,45 +2564,63 @@
 
         // Soft curved inner volume tube
         const tubeGeo = new THREE.TubeGeometry(curve, Math.max(16, samples), 0.048, 7, false);
-        parent.add(new THREE.Mesh(tubeGeo, mainMat));
+        parent.add(new THREE.Mesh(tubeGeo, mats.mainMat));
 
-        // Dense drooping metallic foil fringe ribbons + white snowflake cutouts along the curve
-        const stripGeo = new THREE.BoxGeometry(0.026, 0.22, 0.005);
-        const dropGeo = new THREE.BoxGeometry(0.02, 0.16, 0.004);
-        const cutoutGeo = new THREE.CircleGeometry(0.04, 6);
-         const count = Math.max(tuftCount || 24, Math.round(len * 9));
+        const count = Math.max(tuftCount || 20, Math.round(len * 8));
+        const mainMatrices = [];
+        const accentMatrices = [];
+        const dropMainMatrices = [];
+        const dropAccentMatrices = [];
+        const cutoutMatrices = [];
 
         for (let i = 0; i <= count; i++) {
           const t = i / count;
           const p = curve.getPointAt(t);
 
-           for (let k = 0; k < 4; k++) {
-            const needle = new THREE.Mesh(stripGeo, (i + k) % 3 === 0 ? accentMat : mainMat);
-            needle.position.set(p.x, p.y, p.z);
-            needle.rotation.set(k * 0.65 + i * 0.37, i * 0.61 + k * 0.52, (k * Math.PI) / 3 + i * 0.29);
-            parent.add(needle);
+          for (let k = 0; k < 4; k++) {
+            _slingerDummy.position.set(p.x, p.y, p.z);
+            _slingerDummy.rotation.set(k * 0.65 + i * 0.37, i * 0.61 + k * 0.52, (k * Math.PI) / 3 + i * 0.29);
+            _slingerDummy.updateMatrix();
+            if ((i + k) % 3 === 0) accentMatrices.push(_slingerDummy.matrix.clone());
+            else mainMatrices.push(_slingerDummy.matrix.clone());
           }
 
-          // Extra soft gravity-drooping tassel fringes hanging slightly below the curve
-           if (!isVertical && i % 3 === 0) {
-            const drop = new THREE.Mesh(dropGeo, i % 4 === 0 ? accentMat : mainMat);
-            drop.position.set(p.x, p.y - 0.075, p.z);
-            drop.rotation.set(0.15 * Math.sin(i), i * 0.7, 0.18 * Math.cos(i));
-            parent.add(drop);
+          if (!isVertical && i % 3 === 0) {
+            _slingerDummy.position.set(p.x, p.y - 0.075, p.z);
+            _slingerDummy.rotation.set(0.15 * Math.sin(i), i * 0.7, 0.18 * Math.cos(i));
+            _slingerDummy.updateMatrix();
+            if (i % 4 === 0) dropAccentMatrices.push(_slingerDummy.matrix.clone());
+            else dropMainMatrices.push(_slingerDummy.matrix.clone());
           }
 
-           if (i % 3 === 0) {
-            const cutout = new THREE.Mesh(cutoutGeo, cutoutMat);
+          if (i % 3 === 0) {
             const ang = i * 1.7;
-            cutout.position.set(
+            _slingerDummy.position.set(
               p.x + Math.cos(ang) * 0.068,
               p.y + Math.sin(ang) * 0.068,
               p.z + Math.cos(ang * 0.7) * 0.068
             );
-            cutout.rotation.set(i * 0.5, i * 0.9, i * 0.3);
-            parent.add(cutout);
+            _slingerDummy.rotation.set(i * 0.5, i * 0.9, i * 0.3);
+            _slingerDummy.updateMatrix();
+            cutoutMatrices.push(_slingerDummy.matrix.clone());
           }
         }
+
+        function addInstanced(geo, mat, list) {
+          if (!list.length) return;
+          const im = new THREE.InstancedMesh(geo, mat, list.length);
+          for (let idx = 0; idx < list.length; idx++) {
+            im.setMatrixAt(idx, list[idx]);
+          }
+          im.instanceMatrix.needsUpdate = true;
+          parent.add(im);
+        }
+
+        addInstanced(_slingerStripGeo, mats.mainMat, mainMatrices);
+        addInstanced(_slingerStripGeo, mats.accentMat, accentMatrices);
+        addInstanced(_slingerDropGeo, mats.mainMat, dropMainMatrices);
+        addInstanced(_slingerDropGeo, mats.accentMat, dropAccentMatrices);
+        addInstanced(_slingerCutoutGeo, mats.cutoutMat, cutoutMatrices);
       }
 
       function createJumboBow(colorHex) {
