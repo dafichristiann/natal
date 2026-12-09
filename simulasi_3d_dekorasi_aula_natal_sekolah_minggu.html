@@ -1705,13 +1705,13 @@
             },
             {
               id: "w1_4",
-              name: "Bunga Poinsettia Glitter Ekonomis (Putih/Gold)",
-              desc: "Bunga glitter ringan • Disematkan di simpul tieback gorden (2 kiri, 2 kanan).",
+              name: "Bunga Poinsettia Glitter Ekonomis (Gold)",
+              desc: "Bunga glitter emas ringan • Disematkan di simpul tieback gorden (2 kiri, 2 kanan).",
               price: 5700,
               qty: 4,
               owned: false,
               target: "rightWall",
-              url: "https://shopee.co.id/search?keyword=Poinsettia+Flower+Christmas+Glitter+Putih+Gold"
+              url: "https://shopee.co.id/search?keyword=Poinsettia+Flower+Christmas+Glitter+Gold"
             }
           ]
         },
@@ -2692,8 +2692,8 @@
 
       function createPoinsettia() {
         const g = new THREE.Group();
-         const petalWhiteMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.48 });
-         const petalGoldMat = new THREE.MeshStandardMaterial({ color: 0xfca5a5, roughness: 0.42 });
+         const petalWhiteMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.25, roughness: 0.22, metalness: 0.78 });
+         const petalGoldMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xd97706, emissiveIntensity: 0.28, roughness: 0.18, metalness: 0.72 });
         const goldCenter = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.4, metalness: 0.75 });
         const petalGeo = new THREE.ConeGeometry(0.075, 0.22, 5);
         const leafMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.7 });
