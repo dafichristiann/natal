@@ -512,6 +512,10 @@
       transform: translateX(0);
     }
 
+    #catalog-drawer[aria-hidden="true"] {
+      pointer-events: none;
+    }
+
     .drawer-header {
       padding: 13px 15px;
       border-bottom: 1px solid rgba(234, 179, 8, 0.26);
@@ -1120,7 +1124,7 @@
   </nav>
 
   <!-- Right Drawer: Katalog & RAB + Google Drive -->
-  <aside id="catalog-drawer" class="glass-panel" role="dialog" aria-modal="true" aria-label="Katalog & RAB">
+  <aside id="catalog-drawer" class="glass-panel" role="dialog" aria-modal="true" aria-hidden="true" inert aria-label="Katalog & RAB">
     <div class="drawer-header">
       <div>
         <div class="drawer-title">Katalog Hiasan &amp; RAB Marketplace</div>
@@ -1655,17 +1659,36 @@
       };
 
       const targetViews = {
-        curtain: { pos: [4.2, 3.3, -1.6], target: [5.5, 3.0, -9.2], ring: [5.6, 1.0, -9.0], ringSize: 1.5 },
-        starCurtain: { pos: [-4.2, 4.0, -2.0], target: [-5.5, 4.2, -9.2], ring: [-5.5, 4.2, -9.0], ringSize: 1.3 },
+        curtain: { pos: [4.2, 3.5, -4.6], target: [5.6, 3.3, -9.5], ring: [5.6, 3.3, -9.3], ringRot: [0, 0, 0], ringSize: 1.4 },
+        starCurtain: { pos: [-4.2, 3.7, -4.2], target: [-5.6, 3.8, -9.3], ring: [-5.6, 3.8, -9.15], ringRot: [0, 0, 0], ringSize: 1.3 },
         tree: { pos: [-3.2, 2.8, -2.6], target: [-4.05, 2.4, -8.25], ring: [-4.05, 0.9, -8.25], ringSize: 1.3 },
         stable: { pos: [-1.4, 2.5, -2.4], target: [-2.0, 2.1, -8.1], ring: [-2.0, 0.9, -8.1], ringSize: 1.35 },
-        manger: { pos: [-1.3, 1.9, -4.5], target: [-2.0, 1.4, -8.1], ring: [-2.0, 0.9, -8.1], ringSize: 0.9 },
-        gifts: { pos: [-3.6, 2.0, -3.6], target: [-4.05, 1.2, -7.4], ring: [-4.05, 0.9, -7.4], ringSize: 1.0 },
-        leftWall: { pos: [1.4, 3.1, 1.0], target: [-7.5, 3.1, -0.5], ring: [-7.1, 0.12, -0.5], ringSize: 1.6 },
-        rightWall: { pos: [-1.4, 3.1, 1.0], target: [7.5, 3.1, -0.5], ring: [7.1, 0.12, -0.5], ringSize: 1.6 },
-        pillar: { pos: [1.8, 2.9, 8.6], target: [-3.5, 2.8, 3.2], ring: [-3.5, 0.12, 3.2], ringSize: 1.1 },
-        actionCorner: { pos: [2.8, 2.6, 11.4], target: [0, 1.3, 7.6], ring: [0, 0.12, 7.6], ringSize: 1.8 },
-        screen: { pos: [0, 3.2, 1.0], target: [0, 3.1, -9.6], ring: [0, 3.1, -9.4], ringSize: 2.2 }
+        manger: { pos: [-1.3, 2.05, -5.6], target: [-2.0, 1.45, -8.1], ring: [-2.0, 1.48, -8.1], ringSize: 0.7 },
+        gifts: { pos: [-3.6, 2.0, -3.6], target: [-3.95, 1.15, -7.0], ring: [-3.95, 0.9, -7.0], ringSize: 1.0 },
+        leftWall: { pos: [-2.2, 3.1, -1.8], target: [-7.2, 3.2, -1.5], ring: [-7.18, 3.4, -1.5], ringRot: [0, Math.PI / 2, 0], ringSize: 1.4 },
+        rightWall: { pos: [2.2, 3.1, -1.8], target: [7.2, 3.2, -1.5], ring: [7.18, 3.2, -1.5], ringRot: [0, -Math.PI / 2, 0], ringSize: 1.4 },
+        pillar: { pos: [-1.4, 2.9, 7.2], target: [-3.5, 2.8, 3.2], ring: [-3.5, 2.8, 3.62], ringRot: [0, 0, 0], ringSize: 1.0 },
+        actionCorner: { pos: [0.4, 1.8, 10.6], target: [0, 1.2, 7.6], ring: [0, 1.3, 7.62], ringRot: [0, 0, 0], ringSize: 1.1 },
+        screen: { pos: [0, 3.2, 1.0], target: [0, 3.1, -9.6], ring: [0, 3.1, -9.4], ringRot: [0, 0, 0], ringSize: 2.2 }
+      };
+
+      const itemViews = {
+        m5: { pos: [-1.4, 3.85, -5.6], target: [-2.0, 3.88, -8.02], ring: [-2.0, 3.88, -7.98], ringRot: [0, 0, 0], ringSize: 0.55 },
+        m9: { pos: [-1.1, 1.8, -5.0], target: [-2.0, 1.0, -7.85], ring: [-2.0, 0.95, -7.85], ringSize: 1.1 },
+        m11: { pos: [0.2, 1.65, 9.6], target: [0, 1.32, 7.6], ring: [0, 1.32, 7.62], ringRot: [0, 0, 0], ringSize: 0.85 },
+        m3_1: { pos: [0, 3.3, -1.0], target: [0, 3.4, -9.4], ring: [0, 5.4, -9.35], ringRot: [0, 0, 0], ringSize: 1.5 },
+        m4_1: { pos: [-2.6, 3.4, -4.0], target: [-4.6, 3.3, -9.4], ring: [-4.6, 3.3, -9.2], ringRot: [0, 0, 0], ringSize: 1.3 },
+        m4_2: { pos: [0.5, 2.0, -3.2], target: [-2.2, 0.95, -6.2], ring: [-2.2, 0.92, -6.02], ringSize: 1.4 },
+        m4_8: { pos: [-1.8, 1.35, 10.6], target: [-2.4, 0.45, 8.15], ring: [-2.4, 0.45, 8.18], ringRot: [0, 0, 0], ringSize: 0.95 },
+        w1_2: { pos: [-3.4, 3.9, 1.8], target: [-7.16, 3.9, 2.2], ring: [-7.16, 3.7, 2.2], ringRot: [0, Math.PI / 2, 0], ringSize: 0.7 },
+        w1_3: { pos: [3.2, 2.4, -0.4], target: [7.28, 2.15, -0.4], ring: [7.22, 2.15, -0.4], ringRot: [0, -Math.PI / 2, 0], ringSize: 0.85 },
+        w1_4: { pos: [3.2, 2.4, -0.4], target: [7.22, 2.15, -0.4], ring: [7.2, 2.15, -0.4], ringRot: [0, -Math.PI / 2, 0], ringSize: 0.7 },
+        w2_2: { pos: [-3.0, 3.1, -1.4], target: [-7.16, 3.1, -1.4], ring: [-7.16, 3.45, -1.4], ringRot: [0, Math.PI / 2, 0], ringSize: 0.9 },
+        w2_3: { pos: [3.2, 2.8, -3.0], target: [7.18, 2.5, -3.2], ring: [7.18, 2.5, -3.2], ringRot: [0, -Math.PI / 2, 0], ringSize: 0.7 },
+        w3_1: { pos: [-2.4, 4.8, -1.2], target: [-7.32, 5.2, -0.5], ring: [-7.25, 5.25, -0.5], ringRot: [0, Math.PI / 2, 0], ringSize: 1.0 },
+        w3_3: { pos: [3.0, 2.8, -0.4], target: [7.22, 2.1, -0.4], ring: [7.2, 2.0, -0.4], ringRot: [0, -Math.PI / 2, 0], ringSize: 0.75 },
+        w4_2: { pos: [-3.2, 3.8, -0.4], target: [-7.16, 3.9, -0.4], ring: [-7.16, 3.9, -0.4], ringRot: [0, Math.PI / 2, 0], ringSize: 0.75 },
+        w4_4: { pos: [3.4, 2.5, -0.4], target: [7.24, 2.35, -0.4], ring: [7.22, 2.35, -0.4], ringRot: [0, -Math.PI / 2, 0], ringSize: 0.8 }
       };
 
       const hotspotsData = [
@@ -2133,6 +2156,43 @@
         parent.add(createLedPoints(bulbPts, 0xffffff, (bulbSize || 0.11) * 0.72));
       }
 
+      // Puffed Glossy Metallic Gold Foil Star Balloon (Balon Foil Bintang 45cm — matches Shopee photo)
+      function createFoilStarBalloon(size) {
+        const shape = new THREE.Shape();
+        const outer = size;
+        const inner = size * 0.48;
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outer : inner;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          const x = Math.cos(a) * r;
+          const y = Math.sin(a) * r;
+          if (i === 0) shape.moveTo(x, y);
+          else shape.lineTo(x, y);
+        }
+        shape.closePath();
+        const geo = new THREE.ExtrudeGeometry(shape, {
+          depth: size * 0.14,
+          bevelEnabled: true,
+          bevelThickness: size * 0.16,
+          bevelSize: size * 0.08,
+          bevelSegments: 3
+        });
+        geo.center();
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0xfacc15,
+          emissive: 0xd97706,
+          emissiveIntensity: 0.42,
+          roughness: 0.14,
+          metalness: 0.85
+        });
+        const g = new THREE.Group();
+        g.add(new THREE.Mesh(geo, mat));
+        const tab = new THREE.Mesh(new THREE.BoxGeometry(size * 0.18, size * 0.14, 0.02), mat);
+        tab.position.y = -outer * 0.92;
+        g.add(tab);
+        return g;
+      }
+
       // True 3D Faceted Origami Paper Star Lantern (Lampion Bintang Kertas 3D)
       function createOrigamiStar3D(size, colorHex, emissiveHex) {
         const outer = size;
@@ -2243,7 +2303,7 @@
           const t = i / count;
           const p = curve.getPointAt(t);
 
-          for (let k = 0; k < 6; k++) {
+           for (let k = 0; k < 4; k++) {
             const needle = new THREE.Mesh(stripGeo, (i + k) % 3 === 0 ? accentMat : mainMat);
             needle.position.set(p.x, p.y, p.z);
             needle.rotation.set(k * 0.65 + i * 0.37, i * 0.61 + k * 0.52, (k * Math.PI) / 3 + i * 0.29);
@@ -2339,10 +2399,20 @@
 
       function createPoinsettia() {
         const g = new THREE.Group();
-        const petalWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
-        const petalGoldMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xd97706, emissiveIntensity: 0.2, roughness: 0.3, metalness: 0.5 });
-        const goldCenter = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.4, metalness: 0.7 });
-        const petalGeo = new THREE.ConeGeometry(0.055, 0.18, 4);
+        const petalWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+        const petalGoldMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xd97706, emissiveIntensity: 0.22, roughness: 0.28, metalness: 0.55 });
+        const goldCenter = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.4, metalness: 0.75 });
+        const petalGeo = new THREE.ConeGeometry(0.075, 0.22, 5);
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.7 });
+        const leafGeo = new THREE.SphereGeometry(0.09, 6, 4);
+         for (let i = 0; i < 6; i++) {
+           const leaf = new THREE.Mesh(leafGeo, leafMat);
+           const ang = (i * Math.PI * 2) / 6;
+           leaf.position.set(Math.cos(ang) * 0.1, -0.025, Math.sin(ang) * 0.1);
+           leaf.scale.set(1.35, 0.22, 0.65);
+           leaf.rotation.y = -ang;
+           g.add(leaf);
+         }
 
         // Outer tier (6 white glitter petals)
         for (let i = 0; i < 6; i++) {
@@ -2416,10 +2486,12 @@
           roughness: isGold ? 0.35 : 0.6,
           metalness: isGold ? 0.55 : 0.08
         });
-        const ribbonMat = new THREE.MeshStandardMaterial({
+        const ribbonMat = new THREE.MeshPhysicalMaterial({
           color: isGold ? 0xfef3c7 : 0xd97706,
-          roughness: 0.3,
-          metalness: 0.5
+          roughness: 0.42,
+          metalness: 0.04,
+          clearcoat: 0.28,
+          clearcoatRoughness: 0.22
         });
 
         const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMat);
@@ -2594,6 +2666,11 @@
               const knot = new THREE.Mesh(new THREE.SphereGeometry(r * 0.22, 6, 6), bMats[idx % 3]);
               knot.position.set(x, y - r * 1.18, z);
               parent.add(knot);
+              if (idx % 2 === 0) {
+                const sb = new THREE.Mesh(new THREE.SphereGeometry(0.095, 8, 8), bMats[(idx + 1) % 3]);
+                sb.position.set(x + (idx % 4 === 0 ? 0.14 : -0.14), y - 0.06, z + 0.1);
+                parent.add(sb);
+              }
             }
 
             // Balloon Garland Arches flanking Left & Right of LED Screen + Top Corners
@@ -2631,29 +2708,37 @@
             }
             for (let x = -3.1; x <= -0.9; x += 0.34) {
               const sPuff = new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 6), dakronMat);
-              sPuff.scale.set(1.3, 0.44, 1.05);
+              sPuff.scale.set(1.2, 0.36, 0.85);
               sPuff.rotation.z = Math.sin(x * 3) * 0.2;
-              sPuff.position.set(x, 0.88, -7.85);
+              sPuff.position.set(x, 0.88, -7.52);
               mg.add(sPuff);
             }
 
-            // White Mini Picket Fence in front of Pojok Aksi Kasih Photobooth Table
-            const fenceMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+            // White Mini PVC Picket Fence with Pointed Tips & Dual Rails (matches Shopee photo)
+            const fenceMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
+            const tipGeo = new THREE.ConeGeometry(0.052, 0.09, 4);
             [-2.4, 2.4].forEach(function (fx) {
-              const rail = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.04, 0.03), fenceMat);
-              rail.position.set(fx, 0.42, 8.15);
-              mg.add(rail);
+              [0.18, 0.42].forEach(function (ry) {
+                const rail = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.04, 0.025), fenceMat);
+                rail.position.set(fx, ry, 8.14);
+                mg.add(rail);
+              });
               for (let p = -0.75; p <= 0.75; p += 0.25) {
-                const picket = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.56, 0.03), fenceMat);
-                picket.position.set(fx + p, 0.28, 8.15);
+                const picket = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.52, 0.028), fenceMat);
+                picket.position.set(fx + p, 0.26, 8.15);
                 mg.add(picket);
+                const tip = new THREE.Mesh(tipGeo, fenceMat);
+                tip.rotation.y = Math.PI / 4;
+                tip.position.set(fx + p, 0.56, 8.15);
+                mg.add(tip);
               }
             });
           }
 
           // Concept-themed Metallic Slingers on Stable Base, Mimbar, & Pojok Aksi Kasih Table
-          const slingerTheme = cNum === 1 ? "gold" : (cNum === 2 ? "silver" : "blue");
+          const slingerTheme = cNum === 2 ? "silver" : "gold";
           createFluffySlinger(mg, [-2.95, 0.93, -7.96], [-1.05, 0.93, -7.96], slingerTheme, 18);
+          createFluffySlinger(mg, [-0.01, 1.98, -6.66], [0.71, 1.98, -6.66], slingerTheme, 10);
           createFluffySlinger(mg, [-2.6, 0.85, 7.95], [2.6, 0.85, 7.95], slingerTheme, 34);
 
           // Concept-themed Slinger wrap cleanly around Pillars (front + sides)
@@ -2783,7 +2868,7 @@
         });
 
         const stableStar = createStar3D(0.22);
-        stableStar.position.set(0, 2.66, 0.04);
+        stableStar.position.set(0, 3.04, 0.08);
         stableGroup.add(stableStar);
 
         // Tumblr lights along stable frame (centered at x = -2.0, z = -8.1)
@@ -2862,7 +2947,12 @@
         pBow.position.set(0, 0.86, 0.2);
         podiumGroup.add(pBow);
 
-        createFluffySlinger(podiumGroup, [-0.36, 1.13, 0.24], [0.36, 1.13, 0.24], "gold", 10);
+        [-0.32, 0.32].forEach(function (mx) {
+          const mPoin = createPoinsettia();
+          mPoin.scale.set(0.85, 0.85, 0.85);
+          mPoin.position.set(mx, 0.09, 0.24);
+          podiumGroup.add(mPoin);
+        });
 
         podiumGroup.position.set(0.35, 0.85, -6.9);
         scene.add(podiumGroup);
@@ -3119,11 +3209,11 @@
           tie.position.set(7.32, 2.15, bz);
           g1.add(tie);
 
-          if (idx === 0 || idx === 2) {
+          if (idx === 0 || idx === 1) {
             const flower = createPoinsettia();
             flower.rotation.z = Math.PI / 2;
             flower.scale.set(1.15, 1.15, 1.15);
-            flower.position.set(7.22, 2.15, bz);
+            flower.position.set(7.2, 2.15, bz);
             g1.add(flower);
           }
         });
@@ -3219,9 +3309,9 @@
         const ballWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 });
         const smallBallGeo = new THREE.SphereGeometry(0.06, 8, 8);
 
-        // Thick Metallic Foil Slingers resting neatly on top curtain rail (Left: Y=5.32; Right: Y=4.72 below AC units)
-        createFluffySlinger(g3, [-7.32, 5.32, -6.8], [-7.32, 5.32, 7.6], "gold", 38);
-        createFluffySlinger(g3, [7.32, 4.72, -6.8], [7.32, 4.72, 7.6], "blue", 38);
+        // Pine & Snow-Tipped Slinger resting neatly on top curtain rail (Left: Y=5.32; Right: Y=4.72 below AC units)
+        createFluffySlinger(g3, [-7.32, 5.32, -6.8], [-7.32, 5.32, 7.6], "green", 38);
+        createFluffySlinger(g3, [7.32, 4.72, -6.8], [7.32, 4.72, 7.6], "green", 38);
 
         for (let z = -6.8; z <= 7.6; z += 0.42) {
           const wave = Math.sin(z * 2.5) * 0.08;
@@ -3306,19 +3396,31 @@
         createLedCurtain(g4, leftStrands4, 0xfef08a, 0.11);
         createLedCurtain(g4, rightStrands4, 0xfef08a, 0.11);
 
-        // Gold Foil Stars hanging along Left & Right Curtain Rails
-        [-4.2, 0.4, 4.8].forEach(function (sz, idx) {
-          const starL = createOrigamiStar3D(0.23, 0xfacc15, 0xf59e0b);
+        // 10 Gold Foil Star Balloons (5 Left, 5 Right) hanging along Curtain Rails
+        [-5.6, -3.0, -0.4, 2.2, 5.0].forEach(function (sz, idx) {
+          const starL = createFoilStarBalloon(0.22);
           starL.rotation.y = Math.PI / 2;
-          starL.position.set(-7.16, idx % 2 === 0 ? 4.1 : 3.6, sz);
+          starL.position.set(-7.16, idx % 2 === 0 ? 4.1 : 3.55, sz);
           g4.add(starL);
           addHangString(g4, -7.16, 5.45, starL.position.y + 0.2, sz);
 
-          const starR = createOrigamiStar3D(0.23, 0xfacc15, 0xf59e0b);
+          const starR = createFoilStarBalloon(0.22);
           starR.rotation.y = -Math.PI / 2;
-          starR.position.set(7.16, idx % 2 === 0 ? 3.95 : 3.55, sz);
+          starR.position.set(7.16, idx % 2 === 0 ? 3.95 : 3.5, sz);
           g4.add(starR);
           addHangString(g4, 7.16, 4.85, starR.position.y + 0.2, sz);
+        });
+
+        // Gold Satin Tiebacks on Left & Right Curtains (Concept 4)
+        leftCreamZ.forEach(function (cz) {
+          const tie = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.72), goldSatinMat);
+          tie.position.set(-7.32, 2.15, cz);
+          g4.add(tie);
+        });
+        rightBayZ.forEach(function (bz) {
+          const tie = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 1.25), goldSatinMat);
+          tie.position.set(7.32, 2.15, bz);
+          g4.add(tie);
         });
 
         // 4 Aesthetic Christmas Wreaths (Krans Natal Mini ber-pita Emas) along Left & Right Curtain Walls
@@ -3334,6 +3436,17 @@
           const wreath = new THREE.Group();
           const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.085, 8, 18), wreathPineMat);
           wreath.add(ring);
+
+          // Textured pine & snow-frosted needle tufts around wreath ring (matches Shopee photo)
+          const tuftGeo = new THREE.OctahedronGeometry(0.065, 0);
+          for (let t = 0; t < 16; t++) {
+            const tang = (t * Math.PI * 2) / 16;
+            const tuft = new THREE.Mesh(tuftGeo, t % 3 === 0 ? wreathSnowMat : wreathPineMat);
+            tuft.position.set(Math.cos(tang) * 0.32, Math.sin(tang) * 0.32, 0.02);
+            tuft.rotation.set(t * 0.6, t * 0.9, tang);
+            tuft.scale.set(1.2, 0.85, 1.1);
+            wreath.add(tuft);
+          }
 
           // Snow-dusted accents & gold berries around the wreath
           for (let i = 0; i < 8; i++) {
@@ -3399,9 +3512,14 @@
         scene.add(highlightRing);
       }
 
-      function triggerHighlight(pos, size) {
+      function triggerHighlight(pos, size, rot) {
         if (!highlightRing || !pos) return;
         highlightRing.position.set(pos[0], pos[1], pos[2]);
+        if (rot) {
+          highlightRing.rotation.set(rot[0], rot[1], rot[2]);
+        } else {
+          highlightRing.rotation.set(-Math.PI / 2, 0, 0);
+        }
         highlightRing.scale.set(size || 1.2, size || 1.2, 1);
         highlightPulse = 1.0;
       }
@@ -3753,7 +3871,7 @@
         });
 
         moveCameraTo(hs.view.pos, hs.view.target, false);
-        triggerHighlight(hs.view.ring, hs.view.ringSize);
+        triggerHighlight(hs.view.ring, hs.view.ringSize, hs.view.ringRot);
 
         document.getElementById("detail-badge").textContent = "Titik Info #" + hs.id;
         document.getElementById("detail-title").textContent = hs.label;
@@ -3810,7 +3928,7 @@
                 "<span>Sudah Punya</span>" +
               "</label>" +
               '<div class="card-btn-group">' +
-                '<button type="button" class="btn-locate" data-act="locate" data-target="' + item.target + '">Lihat di 3D</button>' +
+                '<button type="button" class="btn-locate" data-act="locate" data-id="' + item.id + '" data-target="' + item.target + '">Lihat di 3D</button>' +
                 '<a class="btn-shopee" href="' + item.url + '" target="_blank" rel="noopener noreferrer">Shopee ↗</a>' +
               "</div>" +
             "</div>" +
@@ -3870,6 +3988,17 @@
         const navMenuDrawer = document.getElementById("nav-menu-drawer");
         const btnHamburger = document.getElementById("btn-hamburger");
         const drawer = document.getElementById("catalog-drawer");
+        function setCatalogOpen(open) {
+          drawer.classList.toggle("open", open);
+          drawer.setAttribute("aria-hidden", String(!open));
+          if (open) {
+            drawer.removeAttribute("inert");
+          } else {
+            drawer.setAttribute("inert", "");
+          }
+          document.getElementById("btn-open-catalog").setAttribute("aria-expanded", String(open));
+        }
+
         function closeHamburger() {
           navMenuDrawer.classList.remove("open");
           btnHamburger.classList.remove("open");
@@ -3880,7 +4009,7 @@
           const isOpen = navMenuDrawer.classList.toggle("open");
           btnHamburger.classList.toggle("open", isOpen);
           btnHamburger.setAttribute("aria-expanded", String(isOpen));
-          if (isOpen) drawer.classList.remove("open");
+          if (isOpen) setCatalogOpen(false);
         });
         document.addEventListener("click", function (e) {
           if (navMenuDrawer.classList.contains("open") && !navMenuDrawer.contains(e.target) && !btnHamburger.contains(e.target)) {
@@ -3948,18 +4077,18 @@
         document.getElementById("btn-toggle-drive").setAttribute("aria-controls", "drive-panel");
         document.getElementById("btn-open-catalog").addEventListener("click", function () {
           const opening = !drawer.classList.contains("open");
-          drawer.classList.toggle("open");
-          this.setAttribute("aria-expanded", String(opening));
-          if (opening) document.getElementById("btn-close-catalog").focus();
-          if (opening) closeHamburger();
+          setCatalogOpen(opening);
+          if (opening) {
+            document.getElementById("btn-close-catalog").focus();
+            closeHamburger();
+          }
         });
         document.getElementById("btn-close-catalog").addEventListener("click", function () {
-          drawer.classList.remove("open");
-          document.getElementById("btn-open-catalog").setAttribute("aria-expanded", "false");
+          setCatalogOpen(false);
           document.getElementById("btn-open-catalog").focus();
         });
         document.getElementById("btn-detail-open-catalog").addEventListener("click", function () {
-          drawer.classList.add("open");
+          setCatalogOpen(true);
         });
         document.getElementById("btn-close-detail").addEventListener("click", function () {
           document.getElementById("hotspot-detail-card").style.display = "none";
@@ -3984,11 +4113,12 @@
             item.qty = Math.max(0, item.qty + (act === "inc" ? 1 : -1));
             renderCatalog();
           } else if (act === "locate") {
-            const view = targetViews[btn.getAttribute("data-target")];
+            const itemId = btn.getAttribute("data-id");
+            const view = itemViews[itemId] || targetViews[btn.getAttribute("data-target")];
             if (view) {
+              setCatalogOpen(false);
               moveCameraTo(view.pos, view.target, false);
-              triggerHighlight(view.ring, view.ringSize);
-              if (window.innerWidth < 768) drawer.classList.remove("open");
+              triggerHighlight(view.ring, view.ringSize, view.ringRot);
             }
           }
         });
