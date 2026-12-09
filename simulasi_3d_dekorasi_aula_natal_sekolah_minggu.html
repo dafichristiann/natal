@@ -3060,7 +3060,7 @@
         const rightStrands1 = [];
 
         // Authentic Lampu Tirai LED Rumbai 4m (top cable + vertical drop wires + glowing LEDs)
-        for (let z = -6.8; z <= 7.8; z += 0.55) {
+        for (let z = -4.8; z <= 4.8; z += 0.55) {
           const idx = Math.round((z + 6.8) / 0.55);
           const dropLen = (idx % 3 === 0) ? 1.55 : (idx % 2 === 0 ? 1.1 : 0.8);
           leftStrands1.push({ x: -7.24, yTop: 5.36, yBot: 5.36 - dropLen, z: z });
@@ -3134,7 +3134,7 @@
         const rightStrands2 = [];
 
         // Authentic Lampu Tirai LED Rumbai 4m along top rails (Left & Right)
-        for (let z = -6.8; z <= 7.6; z += 0.58) {
+        for (let z = -4.8; z <= 4.8; z += 0.58) {
           const idx = Math.round((z + 6.8) / 0.58);
           const dropLen = (idx % 3 === 0) ? 1.5 : (idx % 2 === 0 ? 1.05 : 0.78);
           leftStrands2.push({ x: -7.24, yTop: 5.36, yBot: 5.36 - dropLen, z: z });
@@ -3767,7 +3767,7 @@
             return;
           }
           tempV.copy(he.vec).project(camera);
-          if (tempV.z > 1 || tempV.z < -1) {
+          if (tempV.z > 1 || tempV.z < -1 || tempV.x < -1.08 || tempV.x > 1.08 || tempV.y < -1.08 || tempV.y > 1.08) {
             he.el.style.display = "none";
           } else {
             he.el.style.display = "flex";
@@ -3936,13 +3936,21 @@
         });
 
         // Drawer Open/Close
+        document.getElementById("btn-open-catalog").setAttribute("aria-expanded", "false");
+        document.getElementById("btn-open-catalog").setAttribute("aria-controls", "catalog-drawer");
+        document.getElementById("btn-toggle-drive").setAttribute("aria-expanded", "false");
+        document.getElementById("btn-toggle-drive").setAttribute("aria-controls", "drive-panel");
         document.getElementById("btn-open-catalog").addEventListener("click", function () {
           const opening = !drawer.classList.contains("open");
           drawer.classList.toggle("open");
+          this.setAttribute("aria-expanded", String(opening));
+          if (opening) document.getElementById("btn-close-catalog").focus();
           if (opening) closeHamburger();
         });
         document.getElementById("btn-close-catalog").addEventListener("click", function () {
           drawer.classList.remove("open");
+          document.getElementById("btn-open-catalog").setAttribute("aria-expanded", "false");
+          document.getElementById("btn-open-catalog").focus();
         });
         document.getElementById("btn-detail-open-catalog").addEventListener("click", function () {
           drawer.classList.add("open");
@@ -3954,7 +3962,9 @@
 
         // Google Drive Panel Toggle inside Drawer
         document.getElementById("btn-toggle-drive").addEventListener("click", function () {
-          document.getElementById("drive-panel").classList.toggle("open");
+          const panel = document.getElementById("drive-panel");
+          const open = panel.classList.toggle("open");
+          this.setAttribute("aria-expanded", String(open));
         });
 
         // Catalog Item Actions
