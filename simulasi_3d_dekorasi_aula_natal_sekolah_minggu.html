@@ -3192,9 +3192,6 @@
 
           // Stage-Front Decoration for Concept 1 (Gold & Navy Swags + Warm LEDs) & Concept 2 (Silver Swags + Hanging Snowflakes + Warm LEDs)
           if (cNum === 1) {
-            const gloryStar = createStar3D(0.48, 0xfef08a, 0xfacc15);
-            gloryStar.position.set(0, 5.8, -9.38);
-            mg.add(gloryStar);
             const c1Spans = [
               { a: [-7.0, 0.72, -5.92], b: [-4.2, 0.72, -5.92], theme: "gold" },
               { a: [-4.2, 0.72, -5.92], b: [-1.5, 0.72, -5.92], theme: "blue" },
@@ -3213,13 +3210,6 @@
             });
             createLedPoints(c1LedPts, 0xfef08a, 0.085);
           } else if (cNum === 2) {
-            const hopeHalo = new THREE.Mesh(
-              new THREE.TorusGeometry(0.58, 0.055, 8, 32),
-              new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x93c5fd, emissiveIntensity: 0.5, roughness: 0.28, metalness: 0.2 })
-            );
-            hopeHalo.position.set(0, 5.72, -9.38);
-            hopeHalo.rotation.x = Math.PI / 2;
-            mg.add(hopeHalo);
             const c2Spans = [
               { a: [-7.0, 0.72, -5.92], b: [-4.2, 0.72, -5.92] },
               { a: [-4.2, 0.72, -5.92], b: [-1.5, 0.72, -5.92] },
