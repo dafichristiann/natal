@@ -2735,18 +2735,67 @@
             });
           }
 
-          // Concept-themed Metallic Slingers on Stable Base, Mimbar, & Pojok Aksi Kasih Table
-          const slingerTheme = cNum === 2 ? "silver" : "gold";
+          // Concept-themed Metallic Slingers on Manger Base, Mimbar, & Front of Pojok Aksi Kasih Table
+          const slingerTheme = cNum === 2 ? "silver" : (cNum === 4 ? "blue" : "gold");
           createFluffySlinger(mg, [-2.95, 0.93, -7.96], [-1.05, 0.93, -7.96], slingerTheme, 18);
           createFluffySlinger(mg, [-0.01, 1.98, -6.66], [0.71, 1.98, -6.66], slingerTheme, 10);
-          createFluffySlinger(mg, [-2.6, 0.85, 7.95], [2.6, 0.85, 7.95], slingerTheme, 34);
+          createFluffySlinger(mg, [-2.75, 0.78, 7.10], [2.75, 0.78, 7.10], slingerTheme, 36, 5, 0.14);
 
-          // Concept-themed Slinger wrap cleanly around Pillars (front + sides)
-          [-3.5, 3.5].forEach(function (px) {
-            createFluffySlinger(mg, [px - 0.38, 2.55, 3.58], [px + 0.38, 2.55, 3.58], slingerTheme, 12);
-            createFluffySlinger(mg, [px - 0.38, 2.55, 2.82], [px - 0.38, 2.55, 3.58], slingerTheme, 12);
-            createFluffySlinger(mg, [px + 0.38, 2.55, 2.82], [px + 0.38, 2.55, 3.58], slingerTheme, 12);
-          });
+          // Stage-Front Decoration for Concept 1 (Gold & Navy Swags + Poinsettias + Warm LEDs) & Concept 2 (Silver Swags + Hanging Snowflakes + Warm LEDs)
+          if (cNum === 1) {
+            const c1Spans = [
+              { a: [-7.0, 0.72, -5.92], b: [-4.2, 0.72, -5.92], theme: "gold" },
+              { a: [-4.2, 0.72, -5.92], b: [-1.5, 0.72, -5.92], theme: "blue" },
+              { a: [1.5, 0.72, -5.92], b: [4.2, 0.72, -5.92], theme: "blue" },
+              { a: [4.2, 0.72, -5.92], b: [7.0, 0.72, -5.92], theme: "gold" }
+            ];
+            const c1LedPts = [];
+            c1Spans.forEach(function (sp) {
+              createFluffySlinger(mg, sp.a, sp.b, sp.theme, 18, 2, 0.22);
+              for (let i = 0; i <= 10; i++) {
+                const t = i / 10;
+                const lx = sp.a[0] + (sp.b[0] - sp.a[0]) * t;
+                const ly = 0.72 - Math.sin(t * Math.PI) * 0.22;
+                c1LedPts.push(lx, ly, -5.89);
+              }
+            });
+            createLedPoints(c1LedPts, 0xfef08a, 0.085);
+            [-7.0, -4.2, -1.5, 1.5, 4.2, 7.0].forEach(function (px) {
+              const pf = createPoinsettia();
+              pf.scale.setScalar(0.85);
+              pf.position.set(px, 0.74, -5.88);
+              mg.add(pf);
+            });
+          } else if (cNum === 2) {
+            const c2Spans = [
+              { a: [-7.0, 0.72, -5.92], b: [-4.2, 0.72, -5.92] },
+              { a: [-4.2, 0.72, -5.92], b: [-1.5, 0.72, -5.92] },
+              { a: [1.5, 0.72, -5.92], b: [4.2, 0.72, -5.92] },
+              { a: [4.2, 0.72, -5.92], b: [7.0, 0.72, -5.92] }
+            ];
+            const c2LedPts = [];
+            c2Spans.forEach(function (sp) {
+              createFluffySlinger(mg, sp.a, sp.b, "silver", 18, 2, 0.22);
+              for (let i = 0; i <= 10; i++) {
+                const t = i / 10;
+                const lx = sp.a[0] + (sp.b[0] - sp.a[0]) * t;
+                const ly = 0.72 - Math.sin(t * Math.PI) * 0.22;
+                c2LedPts.push(lx, ly, -5.89);
+              }
+            });
+            createLedPoints(c2LedPts, 0xfef08a, 0.085);
+            const c2StageStringMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.5 });
+            [-6.3, -4.9, -3.5, -2.1, 2.1, 3.5, 4.9, 6.3].forEach(function (sx) {
+              const sGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(sx, 0.68, -5.90),
+                new THREE.Vector3(sx, 0.42, -5.90)
+              ]);
+              mg.add(new THREE.Line(sGeo, c2StageStringMat));
+              const sf = createSnowflake3D(0.16);
+              sf.position.set(sx, 0.40, -5.90);
+              mg.add(sf);
+            });
+          }
         });
 
         // Re-styled Christmas Tree (Left Stage)
@@ -2832,55 +2881,9 @@
           scene.add(box);
         });
 
-        // Bethlehem Stable Silhouette & Wooden Manger
+        // Wooden Manger & Baby Jesus (no stable house frame)
         const stableGroup = new THREE.Group();
         const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b3e26, roughness: 0.85 });
-
-        const postL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.0, 0.11), woodMat);
-        postL.position.set(-1.0, 1.0, 0);
-        stableGroup.add(postL);
-        const postR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.0, 0.11), woodMat);
-        postR.position.set(1.0, 1.0, 0);
-        stableGroup.add(postR);
-
-        const roofL = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.11, 0.13), woodMat);
-        roofL.position.set(-0.54, 2.34, 0);
-        roofL.rotation.z = 0.56;
-        stableGroup.add(roofL);
-        const roofR = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.11, 0.13), woodMat);
-        roofR.position.set(0.54, 2.34, 0);
-        roofR.rotation.z = -0.56;
-        stableGroup.add(roofR);
-
-        const thatchMat = new THREE.MeshStandardMaterial({ color: 0xb7791f, roughness: 1 });
-        const thatchRoofL = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.14, 1.25), thatchMat);
-        thatchRoofL.position.set(-0.52, 2.34, 0);
-        thatchRoofL.rotation.z = 0.56;
-        stableGroup.add(thatchRoofL);
-        const thatchRoofR = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.14, 1.25), thatchMat);
-        thatchRoofR.position.set(0.52, 2.34, 0);
-        thatchRoofR.rotation.z = -0.56;
-        stableGroup.add(thatchRoofR);
-        [-0.7, 0, 0.7].forEach(function (x) {
-          const stableBack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.35, 0.08), woodMat);
-          stableBack.position.set(x, 1.1, 0.5);
-          stableGroup.add(stableBack);
-        });
-
-        const stableStar = createStar3D(0.22);
-        stableStar.position.set(0, 3.04, 0.08);
-        stableGroup.add(stableStar);
-
-        // Tumblr lights along stable frame (centered at x = -2.0, z = -8.1)
-        for (let y = 0.2; y <= 2.0; y += 0.3) {
-          ledPositions.push(-2.0 - 1.0, 0.85 + y, -8.02);
-          ledPositions.push(-2.0 + 1.0, 0.85 + y, -8.02);
-        }
-        for (let t = 0; t <= 5; t++) {
-          const f = t / 5;
-          ledPositions.push(-2.0 - 1.05 + f * 1.05, 0.85 + 2.0 + f * 0.7, -8.01);
-          ledPositions.push(-2.0 + 1.05 - f * 1.05, 0.85 + 2.0 + f * 0.7, -8.01);
-        }
 
         // Manger + Hay + White Cloth + Baby Jesus + Poinsettias
         const hayMat = new THREE.MeshStandardMaterial({ color: 0xd9a036, roughness: 0.95 });
@@ -3349,31 +3352,64 @@
           g3.add(bowR);
         });
 
-        // Satin Ribbon Tiebacks + Lightweight Gold & White 4cm Balls on Curtain Body
-        leftCreamZ.forEach(function (cz) {
-          const tie = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.72), goldSatinMat);
-          tie.position.set(-7.32, 2.2, cz);
-          g3.add(tie);
+        // Ruffled Satin Ribbon Tiebacks with Bow + Hanging Christmas Bells & Baubles
+        function addCurtainTieWithBells(xBand, xFront, zPos, widthZ, rotY) {
+          const tieGroup = new THREE.Group();
+          const gatherSegments = 7;
+          for (let s = 0; s < gatherSegments; s++) {
+            const frac = (s / (gatherSegments - 1)) - 0.5;
+            const zOff = frac * widthZ;
+            const archIn = Math.cos(frac * Math.PI) * 0.06;
+            const pleat = new THREE.Mesh(
+              new THREE.BoxGeometry(0.14, 0.095 + Math.abs(Math.sin(s * 1.5)) * 0.025, widthZ / gatherSegments + 0.03),
+              goldSatinMat
+            );
+            pleat.position.set(xBand + (xFront > 0 ? -archIn : archIn), 2.2 + Math.sin(s * 1.9) * 0.015, zPos + zOff);
+            pleat.rotation.x = Math.sin(s * 2.1) * 0.14;
+            tieGroup.add(pleat);
+          }
 
-          const b1 = new THREE.Mesh(smallBallGeo, ballGoldMat);
-          b1.position.set(-7.22, 2.02, cz - 0.08);
-          g3.add(b1);
-          const b2 = new THREE.Mesh(smallBallGeo, ballWhiteMat);
-          b2.position.set(-7.22, 1.96, cz + 0.08);
-          g3.add(b2);
+          const bow = createJumboBow(0xf59e0b);
+          bow.scale.setScalar(0.38);
+          bow.rotation.y = rotY;
+          bow.position.set(xFront, 2.22, zPos);
+          tieGroup.add(bow);
+
+          const bellGeo = new THREE.ConeGeometry(0.052, 0.095, 12, 1, true);
+          const bellCapGeo = new THREE.SphereGeometry(0.032, 8, 8);
+          const clapperGeo = new THREE.SphereGeometry(0.016, 8, 8);
+          [
+            { dz: -0.09, yBell: 1.96, isGold: true },
+            { dz: 0.09, yBell: 1.89, isGold: false }
+          ].forEach(function (cfg) {
+            const bx = xFront + (xFront > 0 ? -0.04 : 0.04);
+            const bz = zPos + cfg.dz;
+            addHangString(tieGroup, bx, 2.18, cfg.yBell + 0.04, bz);
+            const mat = cfg.isGold ? ballGoldMat : ballWhiteMat;
+            const bell = new THREE.Mesh(bellGeo, mat);
+            bell.position.set(bx, cfg.yBell, bz);
+            tieGroup.add(bell);
+            const cap = new THREE.Mesh(bellCapGeo, mat);
+            cap.position.set(bx, cfg.yBell + 0.038, bz);
+            tieGroup.add(cap);
+            const clapper = new THREE.Mesh(clapperGeo, ballGoldMat);
+            clapper.position.set(bx, cfg.yBell - 0.048, bz);
+            tieGroup.add(clapper);
+            const bauble = new THREE.Mesh(smallBallGeo, cfg.isGold ? ballWhiteMat : ballGoldMat);
+            bauble.position.set(bx, cfg.yBell - 0.11, bz);
+            addHangString(tieGroup, bx, cfg.yBell - 0.048, cfg.yBell - 0.11, bz);
+            tieGroup.add(bauble);
+          });
+
+          g3.add(tieGroup);
+        }
+
+        leftCreamZ.forEach(function (cz) {
+          addCurtainTieWithBells(-7.32, -7.22, cz, 0.72, Math.PI / 2);
         });
 
         rightBayZ.forEach(function (bz) {
-          const tie = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 1.22), goldSatinMat);
-          tie.position.set(7.32, 2.2, bz);
-          g3.add(tie);
-
-          const b1 = new THREE.Mesh(smallBallGeo, ballGoldMat);
-          b1.position.set(7.22, 2.02, bz - 0.1);
-          g3.add(b1);
-          const b2 = new THREE.Mesh(smallBallGeo, ballWhiteMat);
-          b2.position.set(7.22, 1.96, bz + 0.1);
-          g3.add(b2);
+          addCurtainTieWithBells(7.32, 7.22, bz, 1.22, -Math.PI / 2);
         });
 
         wallConceptGroups[3] = g3;
