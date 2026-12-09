@@ -8,8 +8,8 @@
   <style>
     :root {
       --bg-dark: #070b14;
-      --glass-bg: rgba(9, 16, 34, 0.86);
-      --glass-btn: rgba(15, 25, 48, 0.84);
+      --glass-bg: rgba(9, 16, 34, 0.94);
+      --glass-btn: rgba(15, 25, 48, 0.96);
       --gold: #facc15;
       --gold-dark: #d97706;
       --gold-soft: #fef08a;
@@ -37,6 +37,37 @@
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, rgba(30, 41, 59, 0.2), transparent 52%);
+    }
+
+    button, a, input { font: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, canvas:focus-visible {
+      outline: 3px solid #fde68a;
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: fixed;
+      left: 12px;
+      top: 8px;
+      z-index: 1000;
+      transform: translateY(-150%);
+      background: #facc15;
+      color: #111827;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .skip-link:focus { transform: translateY(0); }
 
     #canvas-container {
       position: fixed;
@@ -80,7 +111,7 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-gold);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
     }
 
     .glass-btn {
@@ -98,33 +129,32 @@
       align-items: center;
       gap: 6px;
       white-space: nowrap;
-      transition: all 0.18s ease;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     }
 
     .glass-btn:hover {
       background: rgba(234, 179, 8, 0.2);
       border-color: rgba(250, 204, 21, 0.72);
-      transform: translateY(-1px);
     }
 
     .glass-btn.active {
-      background: linear-gradient(135deg, #d97706, #facc15);
+      background: #facc15;
       color: #0b1120;
       border-color: #fef08a;
       font-weight: 800;
-      box-shadow: 0 0 14px rgba(234, 179, 8, 0.45);
+      box-shadow: inset 0 -2px 0 rgba(120, 53, 15, 0.28);
     }
 
     .btn-primary-gold {
-      background: linear-gradient(135deg, #d97706, #eab308);
+      background: #facc15;
       color: #0b1120;
       border: 1px solid #fef08a;
       font-weight: 800;
-      box-shadow: 0 4px 14px rgba(234, 179, 8, 0.35);
+      box-shadow: 0 3px 10px rgba(234, 179, 8, 0.22);
     }
 
     .btn-primary-gold:hover {
-      background: linear-gradient(135deg, #f59e0b, #fde047);
+      background: #fde047;
       color: #0b1120;
     }
 
@@ -508,6 +538,77 @@
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    .active-concept {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      max-width: 220px;
+      padding: 5px 10px;
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      border-radius: 999px;
+      color: #fef3c7;
+      background: rgba(15, 23, 42, 0.72);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .presentation-hint {
+      position: fixed;
+      top: 82px;
+      left: 50%;
+      z-index: 15;
+      transform: translateX(-50%);
+      max-width: calc(100vw - 32px);
+      padding: 7px 12px;
+      border: 1px solid rgba(226, 232, 240, 0.16);
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.72);
+      color: #e2e8f0;
+      font-size: 11px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    #loading-state {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #070b14;
+      color: #fef3c7;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    #loading-state[hidden] { display: none; }
+    .loading-card { text-align: center; padding: 24px; }
+    .loading-mark {
+      width: 28px;
+      height: 28px;
+      margin: 0 auto 12px;
+      border: 3px solid rgba(250, 204, 21, 0.24);
+      border-top-color: #facc15;
+      border-radius: 50%;
+      animation: loading-spin 0.8s linear infinite;
+    }
+    @keyframes loading-spin { to { transform: rotate(360deg); } }
+
+    .error-retry {
+      margin-top: 14px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #facc15;
+      color: #111827;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     #catalog-backdrop {
       position: fixed;
       inset: 0;
@@ -569,6 +670,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      user-select: text;
     }
 
     .drawer-body::-webkit-scrollbar {
@@ -577,6 +679,35 @@
     .drawer-body::-webkit-scrollbar-thumb {
       background: rgba(234, 179, 8, 0.45);
       border-radius: 999px;
+    }
+
+    .price-note {
+      padding: 10px 11px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+      font-size: 10.5px;
+      line-height: 1.5;
+    }
+
+    .budget-status {
+      color: #cbd5e1;
+      font-size: 10.5px;
+      line-height: 1.35;
+    }
+
+    .budget-status.over {
+      color: #fecaca;
+      font-weight: 800;
+    }
+
+    .verification-badge {
+      display: inline-block;
+      margin-top: 5px;
+      color: #fcd34d;
+      font-size: 10px;
+      font-weight: 700;
     }
 
     /* Prominent Google Drive Button & Panel */
@@ -956,6 +1087,7 @@
         left: 8px;
         right: 8px;
         padding: 6px 10px;
+        flex-wrap: wrap;
       }
       .hamburger-btn {
         width: 44px;
@@ -969,6 +1101,10 @@
       .badge-sub { font-size: 8.5px; }
       .title-main { font-size: 12px; }
       .title-main span { display: none; }
+      .active-concept { max-width: 145px; font-size: 10px; }
+      .nav-right { width: 100%; justify-content: space-between; padding-top: 3px; }
+      .active-concept { flex: 1; max-width: none; }
+      .presentation-hint { top: 130px; }
       .glass-btn { min-height: 42px; padding: 8px 11px; font-size: 11.5px; }
       .liturgi-btn { min-height: 40px; padding: 8px 12px; font-size: 11.5px; }
       .bottom-bar {
@@ -983,10 +1119,10 @@
       }
       .liturgi-btn { scroll-snap-align: center; }
       #nav-menu-drawer {
-        top: calc(68px + env(safe-area-inset-top));
+        top: calc(132px + env(safe-area-inset-top));
         left: 8px;
         width: calc(100vw - 16px);
-        max-height: calc(100dvh - 150px);
+        max-height: calc(100dvh - 170px);
       }
       .close-icon-btn { width: 40px; height: 40px; font-size: 18px; }
       .qty-btn { width: 44px; height: 44px; font-size: 15px; }
@@ -1018,6 +1154,7 @@
         scroll-behavior: auto !important;
         transition-duration: 0.01ms !important;
       }
+      .loading-mark { animation: none; }
     }
 
     @media (max-width: 640px) {
@@ -1036,25 +1173,40 @@
 
     @media (max-width: 360px) {
       .menu-grid { grid-template-columns: 1fr; }
+      .menu-grid .glass-btn[style] { grid-column: auto !important; }
+      .title-main { font-size: 11px; }
+      .badge-sub { max-width: 160px; }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Lewati ke simulasi 3D</a>
+  <div id="loading-state" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="loading-mark" aria-hidden="true"></div>
+      <div>Memuat simulasi 3D…</div>
+    </div>
+  </div>
   <!-- WebGL Error Fallback -->
   <div id="webgl-error">
     <div class="error-box">
-      <h2 style="color:#facc15; margin-bottom:10px;">WebGL Tidak Tersedia</h2>
+      <h2 style="color:#facc15; margin-bottom:10px;">Simulasi 3D Tidak Dapat Dimuat</h2>
       <p id="webgl-error-msg" style="font-size:13px; color:#cbd5e1; line-height:1.5;">
         Browser atau perangkat Anda belum mendukung tampilan 3D WebGL.
       </p>
+      <button id="btn-retry-3d" class="error-retry" type="button">Coba lagi</button>
     </div>
   </div>
 
+  <main id="main-content" tabindex="-1" aria-label="Simulasi 3D aula">
   <!-- 3D Canvas Container -->
-  <div id="canvas-container"></div>
+  <div id="canvas-container" aria-label="Tampilan 3D aula dekorasi Natal"></div>
 
   <!-- 3D Projected Hotspots -->
   <div id="hotspots-layer"></div>
+  </main>
+
+  <p class="presentation-hint">Pilih konsep untuk membandingkan dekorasi panggung dan estimasi RAB.</p>
 
   <!-- Sleek Top Navbar -->
   <nav class="top-navbar glass-panel" aria-label="Navigasi Utama">
@@ -1069,13 +1221,16 @@
           <span class="status-dot"></span>
           <span>Simulasi 3D Dekorasi Natal Sekolah Minggu</span>
         </div>
-        <div class="title-main">
+        <h1 class="title-main">
           KASIH KARUNIA ALLAH SUDAH NYATA <span>— Titus 2:11</span>
-        </div>
+        </h1>
       </div>
     </div>
 
     <div class="nav-right">
+      <button id="btn-active-concept" class="active-concept" type="button" aria-label="Konsep aktif, buka pilihan konsep">
+        Konsep 1 · Terang Kemuliaan
+      </button>
       <button id="btn-open-catalog" class="glass-btn btn-primary-gold" type="button">
         <span>Katalog &amp; RAB</span>
       </button>
@@ -1090,32 +1245,32 @@
         <button class="glass-btn active" data-concept="1" aria-pressed="true" type="button">1. Terang Kemuliaan (Emas &amp; Biru)</button>
         <button class="glass-btn" data-concept="2" aria-pressed="false" type="button">2. Langit Pengharapan (Biru &amp; Putih)</button>
         <button class="glass-btn" data-concept="3" aria-pressed="false" type="button">3. Sukacita Klasik (Slinger Tebal)</button>
-        <button class="glass-btn" data-concept="4" aria-pressed="false" type="button">4. Betlehem Bersalju (TikTok)</button>
+        <button class="glass-btn" data-concept="4" aria-pressed="false" type="button">4. Betlehem Bersalju</button>
       </div>
     </div>
 
     <div class="menu-section">
       <div class="menu-section-title">Preset Kamera</div>
       <div class="menu-grid" id="preset-strip">
-        <button class="glass-btn active" data-preset="full" type="button">Aula Penuh</button>
-        <button class="glass-btn" data-preset="stage" type="button">Panggung</button>
-        <button class="glass-btn" data-preset="treeStable" type="button">Kandang &amp; Pohon</button>
-        <button class="glass-btn" data-preset="leftWall" type="button">Gorden Kiri</button>
-        <button class="glass-btn" data-preset="rightWall" type="button">Gorden Kanan</button>
-        <button class="glass-btn" data-preset="pillars" type="button">2 Pilar Putih</button>
-        <button class="glass-btn" data-preset="actionCorner" type="button" style="grid-column: span 2;">Pojok Aksi Kasih</button>
+        <button class="glass-btn active" data-preset="full" aria-pressed="true" type="button">Aula Penuh</button>
+        <button class="glass-btn" data-preset="stage" aria-pressed="false" type="button">Panggung</button>
+        <button class="glass-btn" data-preset="treeStable" aria-pressed="false" type="button">Kandang &amp; Pohon</button>
+        <button class="glass-btn" data-preset="leftWall" aria-pressed="false" type="button">Gorden Kiri</button>
+        <button class="glass-btn" data-preset="rightWall" aria-pressed="false" type="button">Gorden Kanan</button>
+        <button class="glass-btn" data-preset="pillars" aria-pressed="false" type="button">2 Pilar Putih</button>
+        <button class="glass-btn" data-preset="actionCorner" aria-pressed="false" type="button" style="grid-column: span 2;">Pojok Aksi Kasih</button>
       </div>
     </div>
 
     <div class="menu-section">
       <div class="menu-section-title">Mode &amp; Tampilan</div>
       <div class="menu-stack">
-        <button id="btn-drama-mode" class="glass-btn" type="button">
+        <button id="btn-drama-mode" class="glass-btn" aria-pressed="false" type="button">
           <span id="drama-dot" class="status-dot" style="background:#94a3b8; box-shadow:none;"></span>
           <span id="drama-label">Mode Drama (Geser Mimbar)</span>
         </button>
-        <button id="btn-toggle-pins" class="glass-btn active" type="button">
-          <span id="pins-label">Pin Info: On</span>
+        <button id="btn-toggle-pins" class="glass-btn active" aria-pressed="true" type="button">
+          <span id="pins-label">Pin Info: Aktif</span>
         </button>
       </div>
     </div>
@@ -1140,10 +1295,10 @@
   <!-- Bottom Liturgi 1-4 Switcher -->
   <nav class="bottom-bar" aria-label="Alur Liturgi">
     <div class="glass-panel liturgi-panel" id="liturgi-panel">
-      <button class="liturgi-btn" data-liturgi="1" type="button">Liturgi 1: Penciptaan (Kls Matius)</button>
-      <button class="liturgi-btn" data-liturgi="2" type="button">Liturgi 2: Kejatuhan Dosa</button>
-      <button class="liturgi-btn" data-liturgi="3" type="button">Liturgi 3: Janji Keselamatan (Yoh 3:16)</button>
-      <button class="liturgi-btn active" data-liturgi="4" type="button">Liturgi 4: Kelahiran Yesus (Drama ASM)</button>
+       <button class="liturgi-btn" data-liturgi="1" aria-pressed="false" type="button">Liturgi 1: Penciptaan (Kelas Matius)</button>
+       <button class="liturgi-btn" data-liturgi="2" aria-pressed="false" type="button">Liturgi 2: Kejatuhan Dosa</button>
+       <button class="liturgi-btn" data-liturgi="3" aria-pressed="false" type="button">Liturgi 3: Janji Keselamatan (Yohanes 3:16)</button>
+       <button class="liturgi-btn active" data-liturgi="4" aria-pressed="true" type="button">Liturgi 4: Kelahiran Yesus (Drama Anak)</button>
     </div>
   </nav>
 
@@ -1177,7 +1332,7 @@
         </div>
         <div class="drive-badge">
           <span class="drive-badge-dot"></span>
-          <span>Terhubung ke Drive</span>
+           <span>Link tersedia</span>
         </div>
       </button>
 
@@ -1237,12 +1392,16 @@
           <button class="drawer-concept-btn active" data-concept="1" aria-pressed="true" type="button">1. Terang Kemuliaan</button>
           <button class="drawer-concept-btn" data-concept="2" aria-pressed="false" type="button">2. Langit Pengharapan</button>
           <button class="drawer-concept-btn" data-concept="3" aria-pressed="false" type="button">3. Sukacita Klasik</button>
-          <button class="drawer-concept-btn" data-concept="4" aria-pressed="false" type="button">4. Betlehem Bersalju</button>
+           <button class="drawer-concept-btn" data-concept="4" aria-pressed="false" type="button">4. Betlehem Bersalju</button>
         </div>
       </div>
 
       <!-- Dynamic Catalog Items Container -->
       <div id="catalog-list" style="display:flex; flex-direction:column; gap:9px;"></div>
+      <div class="price-note" role="note">
+        Estimasi harga marketplace, belum termasuk ongkir. Harga terakhir diperiksa 9 Desember 2026; harga, stok, dan varian dapat berubah.
+        Pohon Natal, kursi, instrumen, gorden, dan perlengkapan aula dihitung sebagai barang eksisting.
+      </div>
     </div>
 
     <!-- RAB Summary Footer -->
@@ -1259,6 +1418,7 @@
         <span>Total Estimasi Belanja Aktif</span>
         <span id="rab-total">Rp0</span>
       </div>
+      <div id="budget-status" class="budget-status" role="status">Batas rekomendasi utama + dinding: Rp500.000</div>
     </div>
   </aside>
 
@@ -1274,13 +1434,13 @@
       const baseMainItems = [
         {
           id: "m3",
-          name: "Lampu Tumblr LED Warm White 10 Meter",
-          desc: "10m warm white • Melilit kandang Betlehem (1) & 2 pilar putih (2). Pohon pakai lampu eksisting.",
-          price: 12500,
+          name: "Lampu Tumblr LED Warm White 8 Meter",
+          desc: "8m warm white • Melilit kandang Betlehem (1) & 2 pilar putih (2). Pohon pakai lampu eksisting.",
+          price: 27930,
           qty: 3,
           owned: false,
           target: "pillar",
-          url: "https://shopee.co.id/search?keyword=Mitraanda88+10M+LED+tumblr+Christmas+lights+warm+white"
+          url: "https://id.shp.ee/MVrjQrYU"
         },
         {
           id: "m5",
@@ -1296,11 +1456,11 @@
           id: "m6",
           name: "Pita Satin 2,5cm (Lilitan Pita 2 Pilar Putih)",
           desc: "2 roll (emas & biru navy) • Lilitan pita satin rapi pada 2 pilar putih aula.",
-          price: 9800,
+          price: 8599,
           qty: 2,
           owned: false,
           target: "pillar",
-          url: "https://shopee.co.id/search?keyword=Fun+Kids+Party+Ribbon+1+Inch+Satin+Gold+Navy"
+          url: "https://id.shp.ee/6da9KWTk"
         },
         {
           id: "m8",
@@ -1314,13 +1474,13 @@
         },
         {
           id: "m10",
-          name: "Kertas Kado Motif Natal Gold/Putih (DIY Kotak Kado)",
-          desc: "5 lembar motif emas-putih • Bungkus kardus bekas gereja untuk kado pohon & Aksi Kasih.",
-          price: 3000,
+          name: "Kertas Kado Betlehem Natal Biru/Putih/Merah",
+          desc: "Kertas kado motif Betlehem • Bungkus kardus bekas gereja untuk kado pohon & Aksi Kasih.",
+          price: 7000,
           qty: 5,
           owned: false,
           target: "gifts",
-          url: "https://shopee.co.id/search?keyword=Kertas+Kado+Natal+Gold+Putih+Aesthetic"
+          url: "https://id.shp.ee/vatKrenS"
         },
         {
           id: "m11",
@@ -1348,23 +1508,23 @@
           },
           {
             id: "m1_2",
-            name: "Lampu Tirai LED Rumbai Warm White (4 Meter)",
-            desc: "Panjang 4m cahaya kuning hangat • Di depan tirai foil kiri & kanan panggung.",
-            price: 34500,
+            name: "Lampu Tumblr LED Tirai 110 LED",
+            desc: "Tirai 110 LED cahaya hangat • Di depan tirai foil kiri & kanan panggung.",
+            price: 38150,
             qty: 2,
             owned: false,
             target: "starCurtain",
-            url: "https://shopee.co.id/search?keyword=4+Meter+Tassel+LED+Curtain+Decorative+Lights+Warm+White"
+            url: "https://id.shp.ee/hNdbywPY"
           },
           {
             id: "m1_7",
             name: "Slinger Natal Tebal Rumbai Emas & Biru (2 Meter)",
             desc: "Slinger foil tebal 2m • Aksen mimbar, dasar kandang, pilar & meja Aksi Kasih.",
-            price: 8700,
+            price: 8999,
             qty: 2,
             owned: false,
             target: "stable",
-            url: "https://shopee.co.id/search?keyword=Slinger+Natal+Tebal+2+Meter+Rumbai"
+            url: "https://id.shp.ee/hHwnc2NG"
           }
         ],
         2: [
@@ -1380,23 +1540,23 @@
           },
           {
             id: "m2_2",
-            name: "Lampu Tirai LED Rumbai Warm White (4 Meter)",
-            desc: "Panjang 4m cahaya kuning hangat • Di depan tirai foil biru-silver panggung.",
-            price: 34500,
+            name: "Lampu Tumblr LED Tirai 110 LED",
+            desc: "Tirai 110 LED cahaya hangat • Di depan tirai foil biru-silver panggung.",
+            price: 38150,
             qty: 2,
             owned: false,
             target: "starCurtain",
-            url: "https://shopee.co.id/search?keyword=4+Meter+Tassel+LED+Curtain+Decorative+Lights+Warm+White"
+            url: "https://id.shp.ee/hNdbywPY"
           },
           {
             id: "m2_7",
             name: "Slinger Natal Tebal Rumbai Putih/Silver (2 Meter)",
             desc: "Slinger foil tebal putih/silver 2m • Aksen salju di mimbar, kandang & 2 pilar.",
-            price: 8700,
+            price: 8999,
             qty: 2,
             owned: false,
             target: "stable",
-            url: "https://shopee.co.id/search?keyword=Slinger+Natal+Tebal+2+Meter+Rumbai+Putih"
+            url: "https://id.shp.ee/hHwnc2NG"
           }
         ],
         3: [
@@ -1404,41 +1564,31 @@
             id: "m3_1",
             name: "Slinger Natal Tebal Rumbai Emas & Biru Panggung (2 Meter)",
             desc: "8 pcs slinger tebal emas, biru & silver • Swag megah atas layar, bingkai samping & tepi panggung.",
-            price: 8700,
+            price: 8999,
             qty: 8,
             owned: false,
             target: "curtain",
-            url: "https://shopee.co.id/search?keyword=Slinger+Natal+Tebal+2+Meter+Rumbai"
+            url: "https://id.shp.ee/hHwnc2NG"
           },
           {
             id: "m3_2",
-            name: "Lampu Tumblr LED 10m Tambahan (Bingkai Panggung)",
-            desc: "2 pcs lampu tumblr 10m • Melilit slinger bingkai layar panggung (paling hemat!).",
-            price: 12500,
+            name: "Lampu Tumblr LED Warm White 8m Tambahan (Bingkai Panggung)",
+            desc: "2 pcs lampu tumblr 8m • Melilit slinger bingkai layar panggung.",
+            price: 27930,
             qty: 2,
             owned: false,
             target: "starCurtain",
-            url: "https://shopee.co.id/search?keyword=Mitraanda88+10M+LED+tumblr+Christmas+lights+warm+white"
+            url: "https://id.shp.ee/MVrjQrYU"
           },
           {
             id: "m3_7",
             name: "Slinger Natal Tebal Rumbai Putih/Emas (2 Meter)",
             desc: "2 pcs slinger tebal • Aksen mimbar, dasar kandang, pilar & meja Aksi Kasih.",
-            price: 8700,
+            price: 8999,
             qty: 2,
             owned: false,
             target: "stable",
-            url: "https://shopee.co.id/search?keyword=Slinger+Natal+Tebal+2+Meter+Rumbai"
-          },
-          {
-            id: "m12",
-            name: "Banner \"MERRY CHRISTMAS\" Plaid Merah-Hijau (2 Baris)",
-            desc: "Banner gantung klasik 2 baris • Dipasang di Pojok Aksi Kasih.",
-            price: 7879,
-            qty: 1,
-            owned: false,
-            target: "m12",
-            url: "https://shopee.co.id/search?keyword=Christmas+Decoration+Banner+Merry+Christmas+Plaid"
+            url: "https://id.shp.ee/hHwnc2NG"
           },
           {
             id: "m13",
@@ -1452,45 +1602,45 @@
           },
           {
             id: "m14",
-            name: "DIY Christmas Wreath Snow-Green 30cm + LED 3m + Aksesoris",
-            desc: "4 wreath klasik • Terpasang di sisi depan & belakang 2 pilar putih.",
-            price: 55192,
+            name: "HOPE Krans Natal Ring / Dekorasi Tinsel Natal",
+            desc: "4 krans ring Natal • Terpasang di sisi depan & belakang 2 pilar putih.",
+            price: 16000,
             qty: 4,
             owned: false,
             target: "m14",
-            url: "https://shopee.co.id/search?keyword=DIY+Christmas+Wreath+Greendaun+Slinger+LED+30cm"
+            url: "https://id.shp.ee/G3KQNeuj"
           },
           {
             id: "m15",
             name: "Bintang Slinger Natal Berongga Hijau",
             desc: "2 bintang slinger kawat • Mengapit sayap kiri & kanan atas panggung.",
-            price: 5755,
+            price: 14550,
             qty: 2,
             owned: false,
             target: "m15",
-            url: "https://shopee.co.id/search?keyword=Slinger+Natal+Snow+Green+Bintang"
+            url: "https://id.shp.ee/NirAhhRr"
           },
           {
             id: "m16",
             name: "Slinger Pinus Natal CEM Green (2m)",
             desc: "6 slinger daun pinus • Bingkai tepi luar panggung & depan meja Pojok Aksi Kasih.",
-            price: 6599,
+            price: 8999,
             qty: 6,
             owned: false,
             target: "m16",
-            url: "https://shopee.co.id/search?keyword=Slinger+Natal+Snow+Green+9cm+Pitsaparty"
+            url: "https://id.shp.ee/hHwnc2NG"
           }
         ],
         4: [
           {
             id: "m4_1",
-            name: "Paket Balon Garland Chrome Gold, Biru & Putih (60–80 pcs)",
-            desc: "Set lengkap + strip rantai • Gapura balon kiri-kanan layar panggung (tren TikTok).",
-            price: 39000,
-            qty: 1,
+            name: "Paket Balon Latex Konfetti Doff & Chrome (15 pcs)",
+            desc: "4 paket balon latex isi 15 • Disusun menjadi garland kiri-kanan layar panggung.",
+            price: 17550,
+            qty: 4,
             owned: false,
             target: "curtain",
-            url: "https://shopee.co.id/search?keyword=Paket+Balon+Garland+Biru+Putih+Gold"
+            url: "https://id.shp.ee/3ocYJJxQ"
           },
           {
             id: "m4_2",
@@ -1506,11 +1656,11 @@
             id: "m4_7",
             name: "Slinger Natal Tebal Rumbai Putih/Emas (2 Meter)",
             desc: "2 pcs slinger tebal • Aksen mimbar, 2 pilar & meja Pojok Aksi Kasih.",
-            price: 8700,
+            price: 8999,
             qty: 2,
             owned: false,
             target: "pillar",
-            url: "https://shopee.co.id/search?keyword=Slinger+Natal+Tebal+2+Meter+Rumbai"
+            url: "https://id.shp.ee/hHwnc2NG"
           },
           {
             id: "m4_8",
@@ -1535,13 +1685,13 @@
           items: [
             {
               id: "w1_1",
-              name: "Lampu Tirai LED Rumbai Warm White (4 Meter)",
-              desc: "Rumbai 4m hemat • Digantung di rel atas gorden sisi kiri (1) & sisi kanan (1).",
-              price: 34500,
+               name: "Lampu Tumblr LED Tirai 110 LED",
+               desc: "Tirai 110 LED cahaya hangat • Digantung di rel atas gorden sisi kiri (1) & kanan (1).",
+               price: 38150,
               qty: 2,
               owned: false,
               target: "leftWall",
-              url: "https://shopee.co.id/search?keyword=4+Meter+Tassel+LED+Curtain+Decorative+Lights+Warm+White"
+               url: "https://id.shp.ee/hNdbywPY"
             },
             {
               id: "w1_2",
@@ -1557,11 +1707,11 @@
               id: "w1_3",
               name: "Pita Satin 2,5cm (1 Roll ±20m — Biru Navy)",
               desc: "Pita satin 20m • Mengikat (tieback) lipatan gorden kiri & kanan secara rapi.",
-              price: 9800,
+               price: 8599,
               qty: 1,
               owned: false,
               target: "rightWall",
-              url: "https://shopee.co.id/search?keyword=Fun+Kids+Party+Ribbon+1+Inch+Satin+Navy"
+               url: "https://id.shp.ee/6da9KWTk"
             },
             {
               id: "w1_4",
@@ -1580,13 +1730,13 @@
           items: [
             {
               id: "w2_1",
-              name: "Lampu Tirai LED Rumbai Warm White (4 Meter)",
-              desc: "Rumbai 4m warm white • Sepanjang rel atas gorden kiri (1) & kanan (1).",
-              price: 34500,
+               name: "Lampu Tumblr LED Tirai 110 LED",
+               desc: "Tirai 110 LED cahaya hangat • Sepanjang rel atas gorden kiri (1) & kanan (1).",
+               price: 38150,
               qty: 2,
               owned: false,
               target: "leftWall",
-              url: "https://shopee.co.id/search?keyword=4+Meter+Tassel+LED+Curtain+Decorative+Lights+Warm+White"
+               url: "https://id.shp.ee/hNdbywPY"
             },
             {
               id: "w2_2",
@@ -1612,11 +1762,11 @@
               id: "w2_4",
               name: "Pita Satin 2,5cm (1 Roll ±20m — Biru Navy)",
               desc: "Dibuat pita kecil ringan • Disematkan di puncak kolom lipatan gorden.",
-              price: 9800,
+               price: 8599,
               qty: 1,
               owned: false,
               target: "rightWall",
-              url: "https://shopee.co.id/search?keyword=Fun+Kids+Party+Ribbon+1+Inch+Satin+Navy"
+               url: "https://id.shp.ee/6da9KWTk"
             }
           ]
         },
@@ -1627,7 +1777,7 @@
               id: "w3_1",
               name: "Slinger Natal Daun Pinus / Salju (2 Meter)",
               desc: "Slinger ringan 2m • Dipasang rapi di rel/pelmet atas (2 kiri, 2 kanan).",
-              price: 8700,
+               price: 8999,
               qty: 4,
               owned: false,
               target: "leftWall",
@@ -1635,48 +1785,48 @@
             },
             {
               id: "w3_2",
-              name: "Lampu Tumblr LED Warm White 10 Meter",
-              desc: "10m warm white • Melilit sepanjang ruas slinger di rel atas kiri & kanan.",
-              price: 12500,
+               name: "Lampu Tumblr LED Warm White 8 Meter",
+               desc: "8m warm white • Melilit sepanjang ruas slinger di rel atas kiri & kanan.",
+               price: 27930,
               qty: 2,
               owned: false,
               target: "leftWall",
-              url: "https://shopee.co.id/search?keyword=Mitraanda88+10M+LED+tumblr+Christmas+lights+warm+white"
+               url: "https://id.shp.ee/MVrjQrYU"
             },
             {
               id: "w3_3",
               name: "Bola Natal Glossy & Glitter 4cm (1 Pack Isi 12–24 pcs)",
               desc: "Bola ringan 4cm • Digantung menyebar di slinger rel atas & simpul pita.",
-              price: 26800,
+               price: 15999,
               qty: 1,
               owned: false,
               target: "rightWall",
-              url: "https://shopee.co.id/search?keyword=Christmas+Decorative+Balls+1+pack+bola+natal+gold"
+               url: "https://id.shp.ee/y4BK1Nrv"
             },
             {
               id: "w3_4",
               name: "Pita Satin 2,5cm (1 Roll ±20m — Emas)",
               desc: "Pita satin emas 20m • Pita simpul puncak slinger & tieback gorden kiri-kanan.",
-              price: 9800,
+               price: 8599,
               qty: 1,
               owned: false,
               target: "rightWall",
-              url: "https://shopee.co.id/search?keyword=Fun+Kids+Party+Ribbon+1+Inch+Satin+Gold"
+               url: "https://id.shp.ee/6da9KWTk"
             }
           ]
         },
         4: {
-           title: "Konsep 4 — Betlehem Bersalju TikTok",
+            title: "Konsep 4 — Betlehem Bersalju",
           items: [
             {
               id: "w4_1",
-              name: "Lampu Tirai LED Rumbai Warm White (4 Meter)",
-              desc: "Rumbai 4m cahaya hangat • Rel atas gorden sisi kiri (1) & kanan (1).",
-              price: 34500,
+               name: "Lampu Tumblr LED Tirai 110 LED",
+               desc: "Tirai 110 LED cahaya hangat • Rel atas gorden sisi kiri (1) & kanan (1).",
+               price: 38150,
               qty: 2,
               owned: false,
               target: "leftWall",
-              url: "https://shopee.co.id/search?keyword=4+Meter+Tassel+LED+Curtain+Decorative+Lights+Warm+White"
+               url: "https://id.shp.ee/hNdbywPY"
             },
             {
               id: "w4_2",
@@ -1692,21 +1842,21 @@
               id: "w4_3",
               name: "Pita Satin 2,5cm Coquette & Tieback (1 Roll ±20m)",
               desc: "Pita satin emas/biru • Pita coquette besar sudut layar, krans & tieback gorden.",
-              price: 9800,
+               price: 8599,
               qty: 1,
               owned: false,
               target: "rightWall",
-              url: "https://shopee.co.id/search?keyword=Fun+Kids+Party+Ribbon+1+Inch+Satin+Gold"
+               url: "https://id.shp.ee/6da9KWTk"
             },
             {
               id: "w4_4",
               name: "Krans / Wreath Natal Mini Salju & Pita (20–25 cm)",
               desc: "4 krans lingkaran Natal aesthetic (2 kiri, 2 kanan) + pita emas (inspirasi TikTok).",
-              price: 9000,
+               price: 44450,
               qty: 4,
               owned: false,
               target: "rightWall",
-              url: "https://shopee.co.id/search?keyword=Wreath+Krans+Natal+Mini+20cm+Murah"
+               url: "https://id.shp.ee/zVmfTicn"
             }
           ]
         }
@@ -1743,7 +1893,6 @@
         m5: { pos: [-1.4, 3.85, -5.6], target: [-2.0, 3.88, -8.02], ring: [-2.0, 3.88, -7.98], ringRot: [0, 0, 0], ringSize: 0.55 },
         m9: { pos: [-1.1, 1.8, -5.0], target: [-2.0, 1.0, -7.85], ring: [-2.0, 0.95, -7.85], ringSize: 1.1 },
         m11: { pos: [0.2, 1.65, 9.6], target: [0, 1.32, 7.6], ring: [0, 1.32, 7.62], ringRot: [0, 0, 0], ringSize: 0.85 },
-        m12: { pos: [0, 5.2, -3.2], target: [0, 5.7, -9.4], ring: [0, 5.74, -9.4], ringRot: [0, 0, 0], ringSize: 1.5 },
         m13: { pos: [0, 4.1, 4.8], target: [0, 5.1, 0.8], ring: [0, 5.1, 0.8], ringRot: [Math.PI / 2, 0, 0], ringSize: 2.0 },
         m14: { pos: [-1.7, 2.2, 6.2], target: [-3.5, 2.15, 3.59], ring: [-3.5, 2.15, 3.62], ringRot: [0, 0, 0], ringSize: 0.65 },
         m15: { pos: [-3.2, 4.3, -4.6], target: [-5.6, 4.55, -9.35], ring: [-5.6, 4.55, -9.32], ringRot: [0, 0, 0], ringSize: 0.75 },
@@ -1853,15 +2002,19 @@
         1: "Terang Kemuliaan",
         2: "Langit Pengharapan",
         3: "Sukacita Klasik",
-        4: "Betlehem Bersalju TikTok"
+        4: "Betlehem Bersalju"
       };
-      const hotspotProjectionVector = new THREE.Vector3();
+      let hotspotProjectionVector;
+      let cameraOffset;
+      let camState;
+      const motionReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      const camState = {
-        target: new THREE.Vector3(0, 2.2, -5.2),
-        desiredTarget: new THREE.Vector3(0, 2.2, -5.2),
-        spherical: new THREE.Spherical(),
-        desiredSpherical: new THREE.Spherical(),
+      function createCameraState() {
+        return {
+          target: new THREE.Vector3(0, 2.2, -5.2),
+          desiredTarget: new THREE.Vector3(0, 2.2, -5.2),
+          spherical: new THREE.Spherical(),
+          desiredSpherical: new THREE.Spherical(),
         isDragging: false,
         dragMode: "orbit",
         prevX: 0,
@@ -1870,8 +2023,9 @@
         minRadius: 2.6,
         maxRadius: 23,
         minPhi: 0.14,
-        maxPhi: Math.PI * 0.485
-      };
+          maxPhi: Math.PI * 0.485
+        };
+      }
 
       function formatRupiah(num) {
         return "Rp" + Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -1882,6 +2036,8 @@
         const txt = document.getElementById("webgl-error-msg");
         if (txt && msg) txt.textContent = msg;
         if (el) el.style.display = "flex";
+        const loading = document.getElementById("loading-state");
+        if (loading) loading.hidden = true;
       }
 
       // =========================================================================
@@ -1894,6 +2050,9 @@
         }
 
         const container = document.getElementById("canvas-container");
+        hotspotProjectionVector = new THREE.Vector3();
+        cameraOffset = new THREE.Vector3();
+        camState = createCameraState();
         scene = new THREE.Scene();
         scene.background = new THREE.Color(0x070b14);
         scene.fog = new THREE.FogExp2(0x070b14, 0.014);
@@ -1924,12 +2083,23 @@
         });
         buildHighlightRing();
         setupCameraControls(renderer.domElement);
+        renderer.domElement.tabIndex = 0;
+        renderer.domElement.setAttribute("role", "img");
+        renderer.domElement.setAttribute("aria-label", "Tampilan 3D aula. Gunakan tombol panah untuk memutar kamera, tombol plus dan minus untuk memperbesar atau memperkecil.");
+        renderer.domElement.addEventListener("webglcontextlost", function (event) {
+          event.preventDefault();
+          showWebGLError("Tampilan 3D kehilangan koneksi grafis. Muat ulang simulasi untuk memulihkannya.");
+        }, false);
+        renderer.domElement.addEventListener("webglcontextrestored", function () {
+          window.location.reload();
+        }, false);
         createHotspotPins();
 
         applyLiturgi(4);
         setWallConcept(1);
 
         window.addEventListener("resize", onWindowResize);
+        document.getElementById("loading-state").hidden = true;
         return true;
       }
 
@@ -2596,77 +2766,6 @@
       // =========================================================================
       // 8B. HELPER MODEL 3D PRODUK SHOPEE (BANNER, BUNTING, WREATH, BINTANG SLINGER)
       // =========================================================================
-      // 1) Banner "MERRY CHRISTMAS" Plaid Merah-Hijau 2 Baris (Shopee Image 4)
-      function createShopeeBannerMerryChristmas(scale) {
-        const g = new THREE.Group();
-        const s = scale || 1;
-        const rows = [
-          { items: ["*", "M", "E", "R", "R", "Y", "*"], y: 0.24 },
-          { items: ["C", "H", "R", "I", "S", "T", "M", "A", "S"], y: -0.22 }
-        ];
-        const cordMat = new THREE.LineBasicMaterial({ color: 0x1f2937 });
-
-        rows.forEach(function (row) {
-          const count = row.items.length;
-          const stepX = 0.34 * s;
-          const totalW = (count - 1) * stepX;
-          const cordPts = [
-            new THREE.Vector3(-totalW / 2 - 0.22 * s, row.y * s + 0.14 * s, 0),
-            new THREE.Vector3(totalW / 2 + 0.22 * s, row.y * s + 0.14 * s, 0)
-          ];
-          g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cordPts), cordMat));
-
-          row.items.forEach(function (ch, idx) {
-            const c = document.createElement("canvas");
-            c.width = 128;
-            c.height = 160;
-            const ctx = c.getContext("2d");
-            const isRed = idx % 2 === 0;
-            ctx.fillStyle = isRed ? "#b91c1c" : "#15803d";
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(128, 0);
-            ctx.lineTo(128, 152);
-            ctx.lineTo(64, 126);
-            ctx.lineTo(0, 152);
-            ctx.closePath();
-            ctx.fill();
-
-            // Tartan plaid lines
-            ctx.strokeStyle = isRed ? "rgba(69,10,10,0.45)" : "rgba(5,46,22,0.5)";
-            ctx.lineWidth = 6;
-            for (let k = 16; k < 128; k += 28) {
-              ctx.beginPath();
-              ctx.moveTo(k, 0);
-              ctx.lineTo(k, 145);
-              ctx.stroke();
-              ctx.beginPath();
-              ctx.moveTo(0, k);
-              ctx.lineTo(128, k);
-              ctx.stroke();
-            }
-
-            ctx.fillStyle = "#ffffff";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            if (ch === "*") {
-              ctx.font = "bold 72px sans-serif";
-              ctx.fillText("❄", 64, 68);
-            } else {
-              ctx.font = "bold 84px sans-serif";
-              ctx.fillText(ch, 64, 68);
-            }
-
-            const tex = new THREE.CanvasTexture(c);
-            const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide });
-            const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.28 * s, 0.35 * s), mat);
-            flag.position.set(-totalW / 2 + idx * stepX, row.y * s, 0);
-            g.add(flag);
-          });
-        });
-        return g;
-      }
-
       // 2) Triangle Flag Bunting Merah-Hijau 5m (Shopee Image 5)
       function createShopeeTriangleBunting(parent, p1, p2, sagAmp, flagCount) {
         const v1 = new THREE.Vector3(p1[0], p1[1], p1[2]);
@@ -3081,9 +3180,6 @@
               wBack.position.set(px, 2.15, 2.81);
               mg.add(wBack);
             });
-            const cornerBanner = createShopeeBannerMerryChristmas(0.68);
-            cornerBanner.position.set(0, 2.26, 7.55);
-            mg.add(cornerBanner);
             [-3.8, 0.8, 5.2].forEach(function (bz) {
               createShopeeTriangleBunting(mg, [-6.8, 5.38, bz], [6.8, 5.38, bz], 0.44, 20);
             });
@@ -3872,12 +3968,16 @@
           btn.classList.toggle("active", active);
           btn.setAttribute("aria-pressed", String(active));
         });
+        const activeConcept = document.getElementById("btn-active-concept");
+        if (activeConcept) {
+          activeConcept.textContent = "Konsep " + num + " · " + conceptNames[num];
+          activeConcept.setAttribute("aria-label", "Konsep aktif: " + conceptNames[num] + ". Buka pilihan konsep.");
+        }
 
         applyConceptLighting(num);
         renderCatalog();
         document.getElementById("ui-status").textContent = "Konsep " + num + ", " + conceptNames[num] + ", aktif. Katalog dan total RAB diperbarui.";
       }
-
       function applyConceptLighting(num) {
         if (!ambientLight || !hemiLight || !dirLight || !stagePointL || !stagePointR) return;
         if (num === 1) {
@@ -4057,7 +4157,9 @@
         drawScreenForLiturgi(num);
 
         document.querySelectorAll(".liturgi-btn").forEach(function (btn) {
-          btn.classList.toggle("active", Number(btn.getAttribute("data-liturgi")) === num);
+          const active = Number(btn.getAttribute("data-liturgi")) === num;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", String(active));
         });
 
         if (num === 1) {
@@ -4125,11 +4227,12 @@
         moveCameraTo(p.pos, p.target, immediate);
 
         document.querySelectorAll("#preset-strip button[data-preset]").forEach(function (btn) {
-          btn.classList.toggle("active", btn.getAttribute("data-preset") === name);
+          const active = btn.getAttribute("data-preset") === name;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", String(active));
         });
       }
 
-        const cameraOffset = new THREE.Vector3();
         function updateCameraPosition() {
           const offset = cameraOffset.setFromSpherical(camState.spherical);
         camera.position.copy(camState.target).add(offset);
@@ -4138,6 +4241,19 @@
 
       function setupCameraControls(dom) {
         dom.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+        dom.addEventListener("keydown", function (e) {
+          const turn = e.shiftKey ? 0.16 : 0.08;
+          const zoom = e.shiftKey ? 0.88 : 0.94;
+          if (e.key === "ArrowLeft") camState.desiredSpherical.theta += turn;
+          else if (e.key === "ArrowRight") camState.desiredSpherical.theta -= turn;
+          else if (e.key === "ArrowUp") camState.desiredSpherical.phi = Math.max(camState.minPhi, camState.desiredSpherical.phi - turn);
+          else if (e.key === "ArrowDown") camState.desiredSpherical.phi = Math.min(camState.maxPhi, camState.desiredSpherical.phi + turn);
+          else if (e.key === "+" || e.key === "=") camState.desiredSpherical.radius = Math.max(camState.minRadius, camState.desiredSpherical.radius * zoom);
+          else if (e.key === "-" || e.key === "_") camState.desiredSpherical.radius = Math.min(camState.maxRadius, camState.desiredSpherical.radius / zoom);
+          else return;
+          e.preventDefault();
+        });
 
         dom.addEventListener("mousedown", function (e) {
           camState.isDragging = true;
@@ -4262,7 +4378,7 @@
           const pin = document.createElement("button");
           pin.type = "button";
           pin.className = "hotspot-pin";
-          pin.setAttribute("aria-label", hs.label);
+           pin.setAttribute("aria-label", "Titik info " + hs.id + ": " + hs.label);
           pin.innerHTML = hs.id + '<span class="hotspot-tooltip" aria-hidden="true">' + hs.label + "</span>";
           pin.addEventListener("click", function (e) {
             e.stopPropagation();
@@ -4320,13 +4436,15 @@
       // =========================================================================
       function buildCatalogCardHTML(item, index) {
         const subtotal = item.price * item.qty;
+        const isSearchUrl = item.url.indexOf("/search?") !== -1;
         return (
           '<div class="catalog-card' + (item.owned ? " owned" : "") + '">' +
             '<div class="card-top">' +
               '<div class="card-name">' + (index + 1) + ". " + item.name + "</div>" +
               '<div class="card-unit-price">' + formatRupiah(item.price) + "</div>" +
             "</div>" +
-            '<div class="card-desc">' + item.desc + "</div>" +
+              '<div class="card-desc">' + item.desc + "</div>" +
+              (isSearchUrl ? '<span class="verification-badge">Belum terverifikasi spesifik — membuka pencarian Shopee</span>' : "") +
             '<div class="card-subtotal-row">' +
               "<span>Subtotal (" + item.qty + "x)</span>" +
               '<span class="card-subtotal">' + formatRupiah(subtotal) + "</span>" +
@@ -4343,7 +4461,7 @@
               "</label>" +
               '<div class="card-btn-group">' +
                 '<button type="button" class="btn-locate" aria-label="Lihat ' + item.name + ' di 3D" data-act="locate" data-id="' + item.id + '" data-target="' + item.target + '">Lihat di 3D</button>' +
-                '<a class="btn-shopee" aria-label="Buka ' + item.name + ' di Shopee pada tab baru" href="' + item.url + '" target="_blank" rel="noopener noreferrer">Shopee ↗</a>' +
+                '<a class="btn-shopee" aria-label="' + (isSearchUrl ? "Cari " : "Buka ") + item.name + ' di Shopee pada tab baru" href="' + item.url + '" target="_blank" rel="noopener noreferrer">' + (isSearchUrl ? "Cari di Shopee ↗" : "Shopee ↗") + "</a>" +
               "</div>" +
             "</div>" +
           "</div>"
@@ -4379,7 +4497,16 @@
         document.getElementById("rab-main").textContent = formatRupiah(mainTotal);
         document.getElementById("rab-wall-label").textContent = "Subtotal Dinding Konsep " + currentConcept;
         document.getElementById("rab-wall").textContent = formatRupiah(wallTotal);
-        document.getElementById("rab-total").textContent = formatRupiah(mainTotal + wallTotal);
+        const total = mainTotal + wallTotal;
+        document.getElementById("rab-total").textContent = formatRupiah(total);
+        const budgetStatus = document.getElementById("budget-status");
+        if (budgetStatus) {
+          const over = total > 500000;
+          budgetStatus.classList.toggle("over", over);
+          budgetStatus.textContent = over
+            ? "Melebihi batas rekomendasi Rp500.000 sebesar " + formatRupiah(total - 500000) + ". Tinjau item atau status Sudah Punya."
+            : "Dalam batas rekomendasi utama + dinding: Rp500.000 (sisa " + formatRupiah(500000 - total) + ").";
+        }
       }
 
       function findCatalogItemById(id) {
@@ -4403,6 +4530,10 @@
          const btnHamburger = document.getElementById("btn-hamburger");
          const drawer = document.getElementById("catalog-drawer");
          let catalogOpener = document.getElementById("btn-open-catalog");
+         const activeConceptButton = document.getElementById("btn-active-concept");
+         document.getElementById("btn-retry-3d").addEventListener("click", function () {
+           window.location.reload();
+         });
          function setCatalogOpen(open) {
            const backdrop = document.getElementById("catalog-backdrop");
            drawer.classList.toggle("open", open);
@@ -4423,15 +4554,25 @@
           btnHamburger.setAttribute("aria-expanded", "false");
           if (document.activeElement && navMenuDrawer.contains(document.activeElement)) btnHamburger.focus();
         }
-        btnHamburger.addEventListener("click", function (e) {
+         btnHamburger.addEventListener("click", function (e) {
           e.stopPropagation();
           const isOpen = navMenuDrawer.classList.toggle("open");
           btnHamburger.classList.toggle("open", isOpen);
           btnHamburger.setAttribute("aria-expanded", String(isOpen));
-          if (isOpen) setCatalogOpen(false);
-        });
-        document.addEventListener("click", function (e) {
-          if (navMenuDrawer.classList.contains("open") && !navMenuDrawer.contains(e.target) && !btnHamburger.contains(e.target)) {
+           if (isOpen) setCatalogOpen(false);
+         });
+          activeConceptButton.addEventListener("click", function () {
+           if (!navMenuDrawer.classList.contains("open")) {
+             navMenuDrawer.classList.add("open");
+             btnHamburger.classList.add("open");
+             btnHamburger.setAttribute("aria-expanded", "true");
+             setCatalogOpen(false);
+           }
+           const firstConcept = document.querySelector('#concept-strip button[data-concept="' + currentConcept + '"]');
+           if (firstConcept) firstConcept.focus();
+         });
+         document.addEventListener("click", function (e) {
+           if (navMenuDrawer.classList.contains("open") && !navMenuDrawer.contains(e.target) && !btnHamburger.contains(e.target) && !activeConceptButton.contains(e.target)) {
             closeHamburger();
           }
         });
@@ -4472,7 +4613,8 @@
           const btn = document.getElementById("btn-drama-mode");
           const dot = document.getElementById("drama-dot");
           const lbl = document.getElementById("drama-label");
-          btn.classList.toggle("active", dramaMode);
+           btn.classList.toggle("active", dramaMode);
+           btn.setAttribute("aria-pressed", String(dramaMode));
           dot.style.background = dramaMode ? "#0b1120" : "#94a3b8";
           lbl.textContent = dramaMode ? "Mode Drama Aktif" : "Mode Drama (Geser Mimbar)";
         });
@@ -4482,8 +4624,9 @@
           pinsVisible = !pinsVisible;
           const btn = document.getElementById("btn-toggle-pins");
           const lbl = document.getElementById("pins-label");
-          btn.classList.toggle("active", pinsVisible);
-          lbl.textContent = pinsVisible ? "Pin Info: On" : "Pin Info: Off";
+           btn.classList.toggle("active", pinsVisible);
+           btn.setAttribute("aria-pressed", String(pinsVisible));
+           lbl.textContent = pinsVisible ? "Pin Info: Aktif" : "Pin Info: Nonaktif";
           if (!pinsVisible) {
             document.getElementById("hotspot-detail-card").style.display = "none";
           }
@@ -4506,6 +4649,12 @@
          document.getElementById("btn-close-catalog").addEventListener("click", function () {
            setCatalogOpen(false);
            catalogOpener.focus();
+         });
+         document.addEventListener("keydown", function (e) {
+           if (e.key === "Escape" && navMenuDrawer.classList.contains("open")) {
+             e.preventDefault();
+             closeHamburger();
+           }
          });
          document.getElementById("catalog-backdrop").addEventListener("click", function () {
            setCatalogOpen(false);
@@ -4601,9 +4750,9 @@
 
       function animate() {
         if (document.hidden) return;
-        requestAnimationFrame(animate);
+         requestAnimationFrame(animate);
 
-        const damp = 0.085;
+         const damp = motionReduced ? 0.22 : 0.085;
         camState.target.lerp(camState.desiredTarget, damp);
         camState.spherical.radius += (camState.desiredSpherical.radius - camState.spherical.radius) * damp;
         camState.spherical.phi += (camState.desiredSpherical.phi - camState.spherical.phi) * damp;
@@ -4617,7 +4766,7 @@
         if (highlightRing && highlightPulse > 0) {
           highlightPulse = Math.max(0, highlightPulse - 0.012);
           highlightRing.material.opacity = Math.sin(highlightPulse * Math.PI) * 0.85;
-          highlightRing.rotation.z += 0.03;
+           if (!motionReduced) highlightRing.rotation.z += 0.03;
         }
 
         renderer.render(scene, camera);
@@ -4637,9 +4786,9 @@
       // =========================================================================
       window.onload = function () {
         try {
+          bindUIEvents();
           const ok = init3D();
           if (ok) {
-            bindUIEvents();
             animate();
           }
         } catch (err) {
