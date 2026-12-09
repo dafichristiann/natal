@@ -1,0 +1,3982 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Simulasi 3D Dekorasi Natal Sekolah Minggu — KASIH KARUNIA ALLAH SUDAH NYATA (Titus 2:11)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --glass-bg: rgba(9, 16, 34, 0.86);
+      --glass-btn: rgba(15, 25, 48, 0.84);
+      --gold: #facc15;
+      --gold-dark: #d97706;
+      --gold-soft: #fef08a;
+      --border-gold: rgba(234, 179, 8, 0.34);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --card-bg: rgba(15, 23, 42, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Error Fallback */
+    #webgl-error {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: #070b14;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .error-box {
+      max-width: 440px;
+      background: var(--glass-bg);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    /* Glassmorphism UI */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .glass-btn {
+      background: var(--glass-btn);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(234, 179, 8, 0.28);
+      color: #fef3c7;
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .glass-btn:hover {
+      background: rgba(234, 179, 8, 0.2);
+      border-color: rgba(250, 204, 21, 0.72);
+      transform: translateY(-1px);
+    }
+
+    .glass-btn.active {
+      background: linear-gradient(135deg, #d97706, #facc15);
+      color: #0b1120;
+      border-color: #fef08a;
+      font-weight: 800;
+      box-shadow: 0 0 14px rgba(234, 179, 8, 0.45);
+    }
+
+    .btn-primary-gold {
+      background: linear-gradient(135deg, #d97706, #eab308);
+      color: #0b1120;
+      border: 1px solid #fef08a;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(234, 179, 8, 0.35);
+    }
+
+    .btn-primary-gold:hover {
+      background: linear-gradient(135deg, #f59e0b, #fde047);
+      color: #0b1120;
+    }
+
+    /* Sleek Top Navbar */
+    .top-navbar {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 30;
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .hamburger-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--glass-btn);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      color: #fef3c7;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .hamburger-btn:hover,
+    .hamburger-btn.open {
+      background: rgba(234, 179, 8, 0.22);
+      border-color: rgba(250, 204, 21, 0.78);
+    }
+
+    .hamburger-btn span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background: #fde68a;
+      border-radius: 2px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .hamburger-btn.open span:nth-child(1) {
+      transform: translateY(6px) rotate(45deg);
+    }
+    .hamburger-btn.open span:nth-child(2) {
+      opacity: 0;
+    }
+    .hamburger-btn.open span:nth-child(3) {
+      transform: translateY(-6px) rotate(-45deg);
+    }
+
+    .nav-brand {
+      min-width: 0;
+    }
+
+    .badge-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fcd34d;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge-sub span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #facc15;
+      box-shadow: 0 0 8px #facc15;
+      flex-shrink: 0;
+    }
+
+    .title-main {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 1px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .title-main span {
+      color: #fcd34d;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Hamburger Slide-Down / Left Menu Drawer */
+    #nav-menu-drawer {
+      position: fixed;
+      top: 68px;
+      left: 10px;
+      z-index: 29;
+      width: min(350px, calc(100vw - 20px));
+      max-height: calc(100vh - 140px);
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    #nav-menu-drawer.open {
+      display: flex;
+    }
+
+    .menu-section {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .menu-section-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #fcd34d;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(234, 179, 8, 0.22);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .menu-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .menu-grid .glass-btn,
+    .menu-stack .glass-btn {
+      justify-content: flex-start;
+      width: 100%;
+      white-space: normal;
+      text-align: left;
+      line-height: 1.25;
+      padding: 8px 10px;
+    }
+
+    /* 3D Hotspots Layer */
+    #hotspots-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .hotspot-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef08a, #d97706);
+      color: #0b1120;
+      font-weight: 800;
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.85), 0 3px 8px rgba(0, 0, 0, 0.65);
+      transition: transform 0.18s ease;
+    }
+
+    .hotspot-pin:hover,
+    .hotspot-pin.selected {
+      transform: translate(-50%, -50%) scale(1.22);
+      background: #ffffff;
+      color: #b45309;
+      border-color: #facc15;
+    }
+
+    .hotspot-tooltip {
+      position: absolute;
+      left: 32px;
+      top: 50%;
+      transform: translateY(-50%);
+      white-space: nowrap;
+      background: rgba(9, 16, 34, 0.94);
+      color: #fef3c7;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease;
+    }
+
+    .hotspot-pin:hover .hotspot-tooltip,
+    .hotspot-pin.selected .hotspot-tooltip {
+      opacity: 1;
+    }
+
+    /* Floating Hotspot Detail Popup */
+    #hotspot-detail-card {
+      position: fixed;
+      left: 12px;
+      bottom: 74px;
+      z-index: 25;
+      width: min(350px, calc(100vw - 24px));
+      border-radius: 16px;
+      padding: 13px;
+      display: none;
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .detail-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      color: #0b1120;
+      background: #facc15;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+    }
+
+    .detail-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .detail-desc {
+      font-size: 11.5px;
+      color: #e2e8f0;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .detail-tip {
+      font-size: 11px;
+      color: #fde68a;
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.28);
+      border-radius: 9px;
+      padding: 7px 9px;
+      line-height: 1.4;
+      margin-bottom: 9px;
+    }
+
+    .close-icon-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .close-icon-btn:hover {
+      background: rgba(239, 68, 68, 0.35);
+      border-color: rgba(239, 68, 68, 0.65);
+    }
+
+    /* Bottom Liturgi Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .liturgi-panel {
+      pointer-events: auto;
+      border-radius: 15px;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      max-width: 100%;
+      scrollbar-width: none;
+    }
+    .liturgi-panel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .liturgi-btn {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(234, 179, 8, 0.22);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .liturgi-btn:hover {
+      background: rgba(234, 179, 8, 0.18);
+      border-color: rgba(250, 204, 21, 0.6);
+    }
+
+    .liturgi-btn.active {
+      background: linear-gradient(135deg, #d97706, #facc15);
+      color: #0b1120;
+      border-color: #fef08a;
+      font-weight: 800;
+      box-shadow: 0 0 12px rgba(234, 179, 8, 0.45);
+    }
+
+    /* Right Drawer: Katalog & RAB + Google Drive */
+    #catalog-drawer {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      bottom: 10px;
+      width: min(440px, calc(100vw - 20px));
+      z-index: 40;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(calc(100% + 28px));
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #catalog-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 13px 15px;
+      border-bottom: 1px solid rgba(234, 179, 8, 0.26);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(6, 11, 24, 0.96);
+    }
+
+    .drawer-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #facc15;
+    }
+
+    .drawer-subtitle {
+      font-size: 10.5px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .drawer-body::-webkit-scrollbar-thumb {
+      background: rgba(234, 179, 8, 0.45);
+      border-radius: 999px;
+    }
+
+    /* Prominent Google Drive Button & Panel */
+    .drive-trigger-btn {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(15, 35, 72, 0.95), rgba(20, 48, 92, 0.95));
+      border: 1.5px solid rgba(96, 165, 250, 0.55);
+      border-radius: 13px;
+      padding: 10px 12px;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.22);
+    }
+
+    .drive-trigger-btn:hover {
+      border-color: #93c5fd;
+      background: linear-gradient(135deg, rgba(22, 48, 96, 0.98), rgba(28, 62, 118, 0.98));
+    }
+
+    .drive-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .drive-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .drive-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+
+    .drive-panel {
+      background: rgba(11, 20, 40, 0.95);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 13px;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .drive-panel.open {
+      display: flex;
+    }
+
+    .drive-main-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(147, 197, 253, 0.5);
+    }
+
+    .drive-main-link:hover {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+    }
+
+    .drive-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+
+    .drive-folder-link {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+      flex: 1;
+    }
+
+    .drive-folder-link:hover {
+      color: #93c5fd;
+      text-decoration: underline;
+    }
+
+    .drive-doc-btn {
+      text-decoration: none;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #bfdbfe;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .drive-doc-btn:hover {
+      background: #3b82f6;
+      color: #ffffff;
+    }
+
+    /* Drawer Concept Switcher */
+    .drawer-concept-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(234, 179, 8, 0.26);
+      border-radius: 12px;
+      padding: 9px;
+    }
+
+    .drawer-concept-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fcd34d;
+      margin-bottom: 6px;
+    }
+
+    .drawer-concept-btns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .drawer-concept-btn {
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid rgba(234, 179, 8, 0.24);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .drawer-concept-btn.active {
+      background: linear-gradient(135deg, #d97706, #facc15);
+      color: #0b1120;
+      border-color: #fef08a;
+      font-weight: 800;
+    }
+
+    /* Section Header inside Catalog */
+    .section-heading {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #facc15;
+      padding: 6px 4px 2px;
+      border-bottom: 1px dashed rgba(234, 179, 8, 0.28);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-heading span:last-child {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    /* Catalog Card */
+    .catalog-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(234, 179, 8, 0.22);
+      border-radius: 13px;
+      padding: 10px 11px;
+      transition: opacity 0.18s ease;
+    }
+
+    .catalog-card.owned {
+      opacity: 0.58;
+      border-color: rgba(148, 163, 184, 0.24);
+    }
+
+    .catalog-card.owned .card-name,
+    .catalog-card.owned .card-subtotal {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .card-unit-price {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fcd34d;
+      white-space: nowrap;
+    }
+
+    .card-desc {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .card-subtotal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .card-subtotal {
+      font-weight: 700;
+      color: #facc15;
+    }
+
+    .card-controls {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      background: transparent;
+      border: none;
+      color: #facc15;
+      width: 24px;
+      height: 24px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qty-btn:hover {
+      background: rgba(234, 179, 8, 0.2);
+    }
+
+    .qty-val {
+      min-width: 24px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .owned-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .owned-label input {
+      accent-color: #facc15;
+      width: 13px;
+      height: 13px;
+      cursor: pointer;
+    }
+
+    .card-btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-locate {
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fef08a;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .btn-locate:hover {
+      background: #facc15;
+      color: #0b1120;
+    }
+
+    .btn-shopee {
+      text-decoration: none;
+      background: rgba(234, 88, 12, 0.22);
+      border: 1px solid rgba(251, 146, 60, 0.55);
+      color: #fed7aa;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .btn-shopee:hover {
+      background: #ea580c;
+      color: #ffffff;
+    }
+
+    /* Drawer Footer RAB */
+    .drawer-footer {
+      padding: 11px 14px;
+      background: rgba(6, 11, 24, 0.97);
+      border-top: 1px solid rgba(234, 179, 8, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+
+    .summary-row.highlight {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #facc15;
+      padding-top: 5px;
+      margin-top: 2px;
+      border-top: 1px dashed rgba(234, 179, 8, 0.3);
+    }
+
+    @media (max-width: 768px) {
+      .top-navbar {
+        top: max(8px, env(safe-area-inset-top));
+        left: 8px;
+        right: 8px;
+        padding: 6px 10px;
+      }
+      .hamburger-btn {
+        width: 44px;
+        height: 44px;
+      }
+      #btn-open-catalog {
+        min-height: 44px;
+        padding: 8px 13px;
+        font-size: 12px;
+      }
+      .badge-sub { font-size: 8.5px; }
+      .title-main { font-size: 12px; }
+      .title-main span { display: none; }
+      .glass-btn { min-height: 42px; padding: 8px 11px; font-size: 11.5px; }
+      .liturgi-btn { min-height: 40px; padding: 8px 12px; font-size: 11.5px; }
+      .bottom-bar {
+        bottom: max(8px, env(safe-area-inset-bottom));
+        left: 8px;
+        right: 8px;
+      }
+      .liturgi-panel {
+        scroll-snap-type: x proximity;
+        gap: 6px;
+        padding: 5px 6px;
+      }
+      .liturgi-btn { scroll-snap-align: center; }
+      #nav-menu-drawer {
+        top: calc(68px + env(safe-area-inset-top));
+        left: 8px;
+        width: calc(100vw - 16px);
+        max-height: calc(100dvh - 150px);
+      }
+      .close-icon-btn { width: 40px; height: 40px; font-size: 18px; }
+      .qty-btn { width: 34px; height: 34px; font-size: 15px; }
+      .btn-locate, .btn-shopee {
+        min-height: 36px;
+        padding: 6px 11px;
+        font-size: 11px;
+        display: inline-flex;
+        align-items: center;
+      }
+      .hotspot-pin { width: 32px; height: 32px; font-size: 12px; }
+      .hotspot-pin::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+      }
+      #hotspot-detail-card {
+        bottom: calc(68px + env(safe-area-inset-bottom));
+        left: 8px;
+        width: calc(100vw - 16px);
+      }
+    }
+
+    @media (max-width: 640px) {
+      #catalog-drawer {
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+    }
+
+    @media (max-width: 360px) {
+      .menu-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- WebGL Error Fallback -->
+  <div id="webgl-error">
+    <div class="error-box">
+      <h2 style="color:#facc15; margin-bottom:10px;">WebGL Tidak Tersedia</h2>
+      <p id="webgl-error-msg" style="font-size:13px; color:#cbd5e1; line-height:1.5;">
+        Browser atau perangkat Anda belum mendukung tampilan 3D WebGL.
+      </p>
+    </div>
+  </div>
+
+  <!-- 3D Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- 3D Projected Hotspots -->
+  <div id="hotspots-layer"></div>
+
+  <!-- Sleek Top Navbar -->
+  <nav class="top-navbar glass-panel" aria-label="Navigasi Utama">
+    <div class="nav-left">
+      <button id="btn-hamburger" class="hamburger-btn" type="button" aria-label="Buka Menu Kontrol" aria-expanded="false" aria-controls="nav-menu-drawer">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="nav-brand">
+        <div class="badge-sub">
+          <span class="status-dot"></span>
+          <span>Simulasi 3D Dekorasi Natal Sekolah Minggu</span>
+        </div>
+        <div class="title-main">
+          KASIH KARUNIA ALLAH SUDAH NYATA <span>— Titus 2:11</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <button id="btn-open-catalog" class="glass-btn btn-primary-gold" type="button">
+        <span>Katalog &amp; RAB</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hamburger Menu Drawer -->
+  <aside id="nav-menu-drawer" class="glass-panel" aria-label="Menu Kontrol Simulasi">
+    <div class="menu-section">
+      <div class="menu-section-title">Konsep Dekorasi Lengkap</div>
+      <div class="menu-stack" id="concept-strip">
+        <button class="glass-btn active" data-concept="1" type="button">1. Terang Kemuliaan (Emas &amp; Biru)</button>
+        <button class="glass-btn" data-concept="2" type="button">2. Langit Pengharapan (Biru &amp; Putih)</button>
+        <button class="glass-btn" data-concept="3" type="button">3. Sukacita Klasik (Slinger Tebal)</button>
+        <button class="glass-btn" data-concept="4" type="button">4. Betlehem Bersalju (TikTok)</button>
+      </div>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-section-title">Preset Kamera</div>
+      <div class="menu-grid" id="preset-strip">
+        <button class="glass-btn active" data-preset="full" type="button">Aula Penuh</button>
+        <button class="glass-btn" data-preset="stage" type="button">Panggung</button>
+        <button class="glass-btn" data-preset="treeStable" type="button">Kandang &amp; Pohon</button>
+        <button class="glass-btn" data-preset="leftWall" type="button">Gorden Kiri</button>
+        <button class="glass-btn" data-preset="rightWall" type="button">Gorden Kanan</button>
+        <button class="glass-btn" data-preset="pillars" type="button">2 Pilar Putih</button>
+        <button class="glass-btn" data-preset="actionCorner" type="button" style="grid-column: span 2;">Pojok Aksi Kasih</button>
+      </div>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-section-title">Mode &amp; Tampilan</div>
+      <div class="menu-stack">
+        <button id="btn-drama-mode" class="glass-btn" type="button">
+          <span id="drama-dot" class="status-dot" style="background:#94a3b8; box-shadow:none;"></span>
+          <span id="drama-label">Mode Drama (Geser Mimbar)</span>
+        </button>
+        <button id="btn-toggle-pins" class="glass-btn active" type="button">
+          <span id="pins-label">Pin Info: On</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Floating Hotspot Info Popup -->
+  <aside id="hotspot-detail-card" class="glass-panel">
+    <div class="detail-header">
+      <div>
+        <span id="detail-badge" class="detail-badge">Titik #1</span>
+        <h3 id="detail-title" class="detail-title">Judul Titik</h3>
+      </div>
+      <button id="btn-close-detail" class="close-icon-btn" type="button" aria-label="Tutup">&times;</button>
+    </div>
+    <p id="detail-desc" class="detail-desc"></p>
+    <div id="detail-tip" class="detail-tip"></div>
+    <button id="btn-detail-open-catalog" class="glass-btn btn-primary-gold" style="width:100%; justify-content:center;" type="button">
+      Lihat Rincian di Katalog &amp; RAB
+    </button>
+  </aside>
+
+  <!-- Bottom Liturgi 1-4 Switcher -->
+  <nav class="bottom-bar" aria-label="Alur Liturgi">
+    <div class="glass-panel liturgi-panel" id="liturgi-panel">
+      <button class="liturgi-btn" data-liturgi="1" type="button">Liturgi 1: Penciptaan (Kls Matius)</button>
+      <button class="liturgi-btn" data-liturgi="2" type="button">Liturgi 2: Kejatuhan Dosa</button>
+      <button class="liturgi-btn" data-liturgi="3" type="button">Liturgi 3: Janji Keselamatan (Yoh 3:16)</button>
+      <button class="liturgi-btn active" data-liturgi="4" type="button">Liturgi 4: Kelahiran Yesus (Drama ASM)</button>
+    </div>
+  </nav>
+
+  <!-- Right Drawer: Katalog & RAB + Google Drive -->
+  <aside id="catalog-drawer" class="glass-panel" aria-label="Katalog & RAB">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title">Katalog Hiasan &amp; RAB Marketplace</div>
+        <div class="drawer-subtitle">100% Hiasan, Ornamen &amp; Lampu • Khusus Gorden Asli Aula</div>
+      </div>
+      <button id="btn-close-catalog" class="close-icon-btn" type="button" aria-label="Tutup">&times;</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Prominent Google Drive Button -->
+      <button id="btn-toggle-drive" class="drive-trigger-btn" type="button">
+        <div class="drive-left">
+          <svg width="24" height="24" viewBox="0 0 87.3 78" aria-hidden="true">
+            <path d="M6.6 66.85l3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8H0c0 1.55.4 3.1 1.2 4.5l5.4 9.35z" fill="#0066da"/>
+            <path d="M43.65 25L29.9 1.2c-1.35.8-2.5 1.9-3.3 3.3L1.2 48.5c-.8 1.4-1.2 2.95-1.2 4.5h27.5L43.65 25z" fill="#00ac47"/>
+            <path d="M73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5H59.8l5.85 11.4 7.9 12.4z" fill="#ea4335"/>
+            <path d="M43.65 25L57.4 1.2c-1.35-.8-2.9-1.2-4.5-1.2H34.4c-1.6 0-3.15.45-4.5 1.2L43.65 25z" fill="#00832d"/>
+            <path d="M59.8 53H27.5L13.75 76.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2L59.8 53z" fill="#2684fc"/>
+            <path d="M73.4 26.5l-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3L43.65 25l16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5l-12.65-22z" fill="#ffba00"/>
+          </svg>
+          <div>
+            <div style="font-size:13px; font-weight:800; color:#ffffff;">Google Drive</div>
+            <div style="font-size:10.5px; color:#bfdbfe;">Folder Desain, Dokumen RAB &amp; Link Belanja</div>
+          </div>
+        </div>
+        <div class="drive-badge">
+          <span class="drive-badge-dot"></span>
+          <span>Terhubung ke Drive</span>
+        </div>
+      </button>
+
+      <!-- Expandable Google Drive Folder Links Panel -->
+      <div id="drive-panel" class="drive-panel open">
+        <a class="drive-main-link" href="https://drive.google.com/drive/folders/1cBAhcuZnLUsMd1QcesXsaCdbAoSgYjhh" target="_blank" rel="noopener noreferrer">
+          <span>Buka Folder Utama Google Drive ↗</span>
+        </a>
+
+        <div class="drive-row">
+          <a class="drive-folder-link" href="https://docs.google.com/document/d/11tBdvysyFwxpOtlFXRCnrbtKgn9o7oCqpjL7lcQM42U/edit" target="_blank" rel="noopener noreferrer">
+            📄 Panduan Master &amp; Perbandingan RAB (Google Docs)
+          </a>
+          <a class="drive-doc-btn" href="https://docs.google.com/document/d/11tBdvysyFwxpOtlFXRCnrbtKgn9o7oCqpjL7lcQM42U/edit" target="_blank" rel="noopener noreferrer">Buka ↗</a>
+        </div>
+
+        <div class="drive-row">
+          <a class="drive-folder-link" href="https://drive.google.com/drive/folders/1WMK6Skii2BOeHlHygR8FMB-MxVhevpq1" target="_blank" rel="noopener noreferrer">
+            📁 Folder 00 — Dekorasi Utama
+          </a>
+          <a class="drive-doc-btn" href="https://docs.google.com/document/d/19TmKZBmLYhbTaQ9x1PqSVFchYzgHiGp6NMxfWtOrzuI/edit" target="_blank" rel="noopener noreferrer">Doc ↗</a>
+        </div>
+
+        <div class="drive-row">
+          <a class="drive-folder-link" href="https://drive.google.com/drive/folders/1tbkbV_TNSj5QzvlF-oP1suKtbFyGdxEA" target="_blank" rel="noopener noreferrer">
+            📁 Folder 01 — Konsep 1 (Terang Kemuliaan)
+          </a>
+          <a class="drive-doc-btn" href="https://docs.google.com/document/d/1VlHtJygpY5Qtsllxo5jN-Y-7nn65JjTMYi7yIfKOtAg/edit" target="_blank" rel="noopener noreferrer">Doc ↗</a>
+        </div>
+
+        <div class="drive-row">
+          <a class="drive-folder-link" href="https://drive.google.com/drive/folders/13sspa_RHWi37TcnRDCG0utFHJ23B8zHu" target="_blank" rel="noopener noreferrer">
+            📁 Folder 02 — Konsep 2 (Langit Pengharapan)
+          </a>
+          <a class="drive-doc-btn" href="https://docs.google.com/document/d/1HVQPeeo3smhc2Ikdp_DJG8LiHKckAt0NvyOVPdXkuTc/edit" target="_blank" rel="noopener noreferrer">Doc ↗</a>
+        </div>
+
+        <div class="drive-row">
+          <a class="drive-folder-link" href="https://drive.google.com/drive/folders/1QPAV-3YRtCh9NYQwT7giff9zMxNTCwY8" target="_blank" rel="noopener noreferrer">
+            📁 Folder 03 — Konsep 3 (Sukacita Klasik)
+          </a>
+          <a class="drive-doc-btn" href="https://docs.google.com/document/d/1k_lZX5xvgRF053FDaPv3-DvP8wXHimz74e12xj5HoPM/edit" target="_blank" rel="noopener noreferrer">Doc ↗</a>
+        </div>
+
+        <div class="drive-row">
+          <a class="drive-folder-link" href="https://drive.google.com/drive/folders/1yjlqnQLDbK-rQ-X7qao0pEmkbL1nOhN9" target="_blank" rel="noopener noreferrer">
+            📁 Folder 04 — Konsep 4 (Betlehem Bersalju — TikTok)
+          </a>
+          <a class="drive-doc-btn" href="https://docs.google.com/document/d/185u71FQZzHiBnOUMm_oNmNJPhB97gInSEySRELiJhwE/edit" target="_blank" rel="noopener noreferrer">Doc ↗</a>
+        </div>
+      </div>
+
+      <!-- Synced Wall Concept Switcher -->
+      <div class="drawer-concept-box">
+        <div class="drawer-concept-title">Pilih Konsep Dekorasi Lengkap (Utama + Dinding):</div>
+        <div class="drawer-concept-btns" id="drawer-concept-btns">
+          <button class="drawer-concept-btn active" data-concept="1" type="button">1. Terang Kemuliaan</button>
+          <button class="drawer-concept-btn" data-concept="2" type="button">2. Langit Pengharapan</button>
+          <button class="drawer-concept-btn" data-concept="3" type="button">3. Sukacita Klasik</button>
+          <button class="drawer-concept-btn" data-concept="4" type="button">4. Betlehem Bersalju</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Catalog Items Container -->
+      <div id="catalog-list" style="display:flex; flex-direction:column; gap:9px;"></div>
+    </div>
+
+    <!-- RAB Summary Footer -->
+    <div class="drawer-footer">
+      <div class="summary-row">
+        <span>Subtotal Dekorasi Utama (<span id="rab-main-count">10</span> Item)</span>
+        <strong id="rab-main">Rp0</strong>
+      </div>
+      <div class="summary-row">
+        <span id="rab-wall-label">Subtotal Konsep Dinding 1</span>
+        <strong id="rab-wall">Rp0</strong>
+      </div>
+      <div class="summary-row highlight">
+        <span>Total Estimasi Belanja Aktif</span>
+        <span id="rab-total">Rp0</span>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================================
+      // 1. DATA KATALOG MARKETPLACE LENGKAP PER KONSEP (UTAMA + DINDING <= Rp 500.000)
+      // =========================================================================
+      const baseMainItems = [
+        {
+          id: "m3",
+          name: "Lampu Tumblr LED Warm White 10 Meter",
+          desc: "10m warm white • Melilit kandang Betlehem (1) & 2 pilar putih (2). Pohon pakai lampu eksisting.",
+          price: 12500,
+          qty: 3,
+          owned: false,
+          target: "pillar",
+          url: "https://shopee.co.id/search?keyword=Mitraanda88+10M+LED+tumblr+Christmas+lights+warm+white"
+        },
+        {
+          id: "m5",
+          name: "Top Bintang Pohon Natal Gold Glitter",
+          desc: "Bintang puncak emas • Untuk puncak atap kandang Betlehem (pohon pakai bintang eksisting).",
+          price: 12000,
+          qty: 1,
+          owned: false,
+          target: "stable",
+          url: "https://shopee.co.id/search?keyword=Top+Bintang+Pohon+Natal+Gold+Glitter+Murah"
+        },
+        {
+          id: "m6",
+          name: "Pita Satin 2,5cm (1 Roll ±20m — Gold & Navy)",
+          desc: "2 roll (emas & biru navy) • Dibuat pita manual untuk 2 pilar putih & mimbar panggung.",
+          price: 9800,
+          qty: 2,
+          owned: false,
+          target: "pillar",
+          url: "https://shopee.co.id/search?keyword=Fun+Kids+Party+Ribbon+1+Inch+Satin+Gold+Navy"
+        },
+        {
+          id: "m8",
+          name: "Jerami Padi Kering Natural Dekorasi (1 Kg)",
+          desc: "Jerami kering bersih natural • Alas hangat palungan kayu bayi Yesus.",
+          price: 15000,
+          qty: 1,
+          owned: false,
+          target: "manger",
+          url: "https://shopee.co.id/jerami-padi-kering-1-kg-untuk-dekorasi-i.1590437417.53710708371"
+        },
+        {
+          id: "m9",
+          name: "Bunga Poinsettia Glitter Ekonomis (Putih/Gold)",
+          desc: "Bunga kastuba glitter ringan • Kaki kandang Betlehem (2) & sudut mimbar (2).",
+          price: 5700,
+          qty: 4,
+          owned: false,
+          target: "stable",
+          url: "https://shopee.co.id/search?keyword=Poinsettia+Flower+Christmas+Glitter+Putih+Gold"
+        },
+        {
+          id: "m10",
+          name: "Kertas Kado Motif Natal Gold/Putih (DIY Kotak Kado)",
+          desc: "5 lembar motif emas-putih • Bungkus kardus bekas gereja untuk kado pohon & Aksi Kasih.",
+          price: 3000,
+          qty: 5,
+          owned: false,
+          target: "gifts",
+          url: "https://shopee.co.id/search?keyword=Kertas+Kado+Natal+Gold+Putih+Aesthetic"
+        },
+        {
+          id: "m11",
+          name: "Kartu Ucapan Natal Art Carton 260gsm (Isi 21 pcs)",
+          desc: "Art Carton 260gsm (42 kartu) • Media interaktif Pojok Aksi Kasih Sekolah Minggu.",
+          price: 9500,
+          qty: 2,
+          owned: false,
+          target: "actionCorner",
+          url: "https://shopee.co.id/KARTU-UCAPAN-NATAL-CHRISTMAS-CARD-KARTU-UCAPAN-CHRISTMAS-ART-CARTON-260GSM-KARTU-HAMPERS-KUE-i.408363540.8748714239"
+        }
+      ];
+
+      const mainConceptExtras = {
+        1: [
+          {
+            id: "m1_1",
+            name: "Tirai Rumbai Foil Gliter Biru & Emas (2x1 Meter)",
+            desc: "2x1m kilau biru & emas • Bingkai kiri-kanan layar panggung (Tema Terang Kemuliaan).",
+            price: 4500,
+            qty: 4,
+            owned: false,
+            target: "curtain",
+            url: "https://shopee.co.id/search?keyword=2x1+Meter+Colorful+Glitter+Foil+Tassel+Curtain+Backdrop"
+          },
+          {
+            id: "m1_2",
+            name: "Lampu Tirai LED Rumbai Warm White (4 Meter)",
+            desc: "Panjang 4m cahaya kuning hangat • Di depan tirai foil kiri & kanan panggung.",
+            price: 34500,
+            qty: 2,
+            owned: false,
+            target: "starCurtain",
+            url: "https://shopee.co.id/search?keyword=4+Meter+Tassel+LED+Curtain+Decorative+Lights+Warm+White"
+          },
+          {
+            id: "m1_7",
+            name: "Slinger Natal Tebal Rumbai Emas & Biru (2 Meter)",
+            desc: "Slinger foil tebal 2m • Aksen mimbar, dasar kandang, pilar & meja Aksi Kasih.",
+            price: 8700,
+            qty: 2,
+            owned: false,
+            target: "stable",
+            url: "https://shopee.co.id/search?keyword=Slinger+Natal+Tebal+2+Meter+Rumbai"
+          }
+        ],
+        2: [
+          {
+            id: "m2_1",
+            name: "Tirai Rumbai Foil Gliter Biru & Silver/Putih (2x1 Meter)",
+            desc: "2x1m kilau biru tua & putih/silver • Bingkai kiri-kanan layar (Tema Langit Pengharapan).",
+            price: 4500,
+            qty: 4,
+            owned: false,
+            target: "curtain",
+            url: "https://shopee.co.id/search?keyword=2x1+Meter+Colorful+Glitter+Foil+Tassel+Curtain+Backdrop"
+          },
+          {
+            id: "m2_2",
+            name: "Lampu Tirai LED Rumbai Warm White (4 Meter)",
+            desc: "Panjang 4m cahaya kuning hangat • Di depan tirai foil biru-silver panggung.",
+            price: 34500,
+            qty: 2,
+            owned: false,
+            target: "starCurtain",
+            url: "https://shopee.co.id/search?keyword=4+Meter+Tassel+LED+Curtain+Decorative+Lights+Warm+White"
+          },
+          {
+            id: "m2_7",
+            name: "Slinger Natal Tebal Rumbai Putih/Silver (2 Meter)",
+            desc: "Slinger foil tebal putih/silver 2m • Aksen salju di mimbar, kandang & 2 pilar.",
+            price: 8700,
+            qty: 2,
+            owned: false,
+            target: "stable",
+            url: "https://shopee.co.id/search?keyword=Slinger+Natal+Tebal+2+Meter+Rumbai+Putih"
+          }
+        ],
+        3: [
+          {
+            id: "m3_1",
+            name: "Slinger Natal Tebal Rumbai Emas & Biru Panggung (2 Meter)",
+            desc: "8 pcs slinger tebal emas, biru & silver • Swag megah atas layar, bingkai samping & tepi panggung.",
+            price: 8700,
+            qty: 8,
+            owned: false,
+            target: "curtain",
+            url: "https://shopee.co.id/search?keyword=Slinger+Natal+Tebal+2+Meter+Rumbai"
+          },
+          {
+            id: "m3_2",
+            name: "Lampu Tumblr LED 10m Tambahan (Bingkai Panggung)",
+            desc: "2 pcs lampu tumblr 10m • Melilit slinger bingkai layar panggung (paling hemat!).",
+            price: 12500,
+            qty: 2,
+            owned: false,
+            target: "starCurtain",
+            url: "https://shopee.co.id/search?keyword=Mitraanda88+10M+LED+tumblr+Christmas+lights+warm+white"
+          },
+          {
+            id: "m3_7",
+            name: "Slinger Natal Tebal Rumbai Putih/Emas (2 Meter)",
+            desc: "2 pcs slinger tebal • Aksen mimbar, dasar kandang, pilar & meja Aksi Kasih.",
+            price: 8700,
+            qty: 2,
+            owned: false,
+            target: "stable",
+            url: "https://shopee.co.id/search?keyword=Slinger+Natal+Tebal+2+Meter+Rumbai"
+          }
+        ],
+        4: [
+          {
+            id: "m4_1",
+            name: "Paket Balon Garland Chrome Gold, Biru & Putih (60–80 pcs)",
+            desc: "Set lengkap + strip rantai • Gapura balon kiri-kanan layar panggung (tren TikTok).",
+            price: 39000,
+            qty: 1,
+            owned: false,
+            target: "curtain",
+            url: "https://shopee.co.id/search?keyword=Paket+Balon+Garland+Biru+Putih+Gold"
+          },
+          {
+            id: "m4_2",
+            name: "Dakron Kapas Salju Dekorasi Natal (1 Kg)",
+            desc: "1 kg dakron lembut • Hamparan salju tepi depan panggung & sekitar kandang Betlehem.",
+            price: 24000,
+            qty: 1,
+            owned: false,
+            target: "stable",
+            url: "https://shopee.co.id/search?keyword=Dakron+Kapas+Salju+Dekorasi+Natal+1kg"
+          },
+          {
+            id: "m4_7",
+            name: "Slinger Natal Tebal Rumbai Putih/Emas (2 Meter)",
+            desc: "2 pcs slinger tebal • Aksen mimbar, 2 pilar & meja Pojok Aksi Kasih.",
+            price: 8700,
+            qty: 2,
+            owned: false,
+            target: "pillar",
+            url: "https://shopee.co.id/search?keyword=Slinger+Natal+Tebal+2+Meter+Rumbai"
+          },
+          {
+            id: "m4_8",
+            name: "Pagar Putih Mini Dekorasi Photobooth (Set 4 pcs)",
+            desc: "Pagar putih ringan • Pagar manis di depan Pojok Aksi Kasih (inspirasi TikTok).",
+            price: 7500,
+            qty: 4,
+            owned: false,
+            target: "actionCorner",
+            url: "https://shopee.co.id/search?keyword=Pagar+Putih+Mini+Dekorasi+Natal+Plastik"
+          }
+        ]
+      };
+
+      function getMainCatalogForConcept(num) {
+        return mainConceptExtras[num].concat(baseMainItems);
+      }
+
+      const wallCatalogs = {
+        1: {
+          title: "Konsep 1 — Terang Kemuliaan (Total Rp 416.900)",
+          items: [
+            {
+              id: "w1_1",
+              name: "Lampu Tirai LED Rumbai Warm White (4 Meter)",
+              desc: "Rumbai 4m hemat • Digantung di rel atas gorden sisi kiri (1) & sisi kanan (1).",
+              price: 34500,
+              qty: 2,
+              owned: false,
+              target: "leftWall",
+              url: "https://shopee.co.id/search?keyword=4+Meter+Tassel+LED+Curtain+Decorative+Lights+Warm+White"
+            },
+            {
+              id: "w1_2",
+              name: "Lampion Bintang Kertas 3D LED (Set Isi 2 pcs)",
+              desc: "2 set (4 lampion bintang 3D emas hangat) • Digantung bertingkat (2 kiri, 2 kanan).",
+              price: 35000,
+              qty: 2,
+              owned: false,
+              target: "leftWall",
+              url: "https://id.shp.ee/PxMjMpSV"
+            },
+            {
+              id: "w1_3",
+              name: "Pita Satin 2,5cm (1 Roll ±20m — Biru Navy)",
+              desc: "Pita satin 20m • Mengikat (tieback) lipatan gorden kiri & kanan secara rapi.",
+              price: 9800,
+              qty: 1,
+              owned: false,
+              target: "rightWall",
+              url: "https://shopee.co.id/search?keyword=Fun+Kids+Party+Ribbon+1+Inch+Satin+Navy"
+            },
+            {
+              id: "w1_4",
+              name: "Bunga Poinsettia Glitter Ekonomis (Putih/Gold)",
+              desc: "Bunga glitter ringan • Disematkan di simpul tieback gorden (2 kiri, 2 kanan).",
+              price: 5700,
+              qty: 4,
+              owned: false,
+              target: "rightWall",
+              url: "https://shopee.co.id/search?keyword=Poinsettia+Flower+Christmas+Glitter+Putih+Gold"
+            }
+          ]
+        },
+        2: {
+          title: "Konsep 2 — Langit Pengharapan (Total Rp 423.300)",
+          items: [
+            {
+              id: "w2_1",
+              name: "Lampu Tirai LED Rumbai Warm White (4 Meter)",
+              desc: "Rumbai 4m warm white • Sepanjang rel atas gorden kiri (1) & kanan (1).",
+              price: 34500,
+              qty: 2,
+              owned: false,
+              target: "leftWall",
+              url: "https://shopee.co.id/search?keyword=4+Meter+Tassel+LED+Curtain+Decorative+Lights+Warm+White"
+            },
+            {
+              id: "w2_2",
+              name: "Banner 3D Snowflake Putih Gantung (Set Isi 12 pcs)",
+              desc: "2 set (24 snowflake 3D ringan) • Melayang bertingkat di depan gorden gelap.",
+              price: 19600,
+              qty: 2,
+              owned: false,
+              target: "leftWall",
+              url: "https://id.shp.ee/QLZTQuvT"
+            },
+            {
+              id: "w2_3",
+              name: "Hiasan Gantungan Bintang 3D Glitter Gold (12 cm)",
+              desc: "Bintang 3D glitter 12cm • Aksen kilau emas gantung (2 kiri, 2 kanan).",
+              price: 15000,
+              qty: 4,
+              owned: false,
+              target: "rightWall",
+              url: "https://shopee.co.id/Hiasan-Natal-Bintang-Glitter-Gold-12cm-gantungan-star-hiasan-gantung-hiasan-bintang-dekorasi-kamar-i.16198434.11147705264"
+            },
+            {
+              id: "w2_4",
+              name: "Pita Satin 2,5cm (1 Roll ±20m — Biru Navy)",
+              desc: "Dibuat pita kecil ringan • Disematkan di puncak kolom lipatan gorden.",
+              price: 9800,
+              qty: 1,
+              owned: false,
+              target: "rightWall",
+              url: "https://shopee.co.id/search?keyword=Fun+Kids+Party+Ribbon+1+Inch+Satin+Navy"
+            }
+          ]
+        },
+        3: {
+          title: "Konsep 3 — Sukacita Klasik (Total Rp 349.300)",
+          items: [
+            {
+              id: "w3_1",
+              name: "Slinger Natal Daun Pinus / Salju (2 Meter)",
+              desc: "Slinger ringan 2m • Dipasang rapi di rel/pelmet atas (2 kiri, 2 kanan).",
+              price: 8700,
+              qty: 4,
+              owned: false,
+              target: "leftWall",
+              url: "https://shopee.co.id/search?keyword=Christmas+Tree+Decoration+Slinger+2+meter"
+            },
+            {
+              id: "w3_2",
+              name: "Lampu Tumblr LED Warm White 10 Meter",
+              desc: "10m warm white • Melilit sepanjang ruas slinger di rel atas kiri & kanan.",
+              price: 12500,
+              qty: 2,
+              owned: false,
+              target: "leftWall",
+              url: "https://shopee.co.id/search?keyword=Mitraanda88+10M+LED+tumblr+Christmas+lights+warm+white"
+            },
+            {
+              id: "w3_3",
+              name: "Bola Natal Glossy & Glitter 4cm (1 Pack Isi 12–24 pcs)",
+              desc: "Bola ringan 4cm • Digantung menyebar di slinger rel atas & simpul pita.",
+              price: 26800,
+              qty: 1,
+              owned: false,
+              target: "rightWall",
+              url: "https://shopee.co.id/search?keyword=Christmas+Decorative+Balls+1+pack+bola+natal+gold"
+            },
+            {
+              id: "w3_4",
+              name: "Pita Satin 2,5cm (1 Roll ±20m — Emas)",
+              desc: "Pita satin emas 20m • Pita simpul puncak slinger & tieback gorden kiri-kanan.",
+              price: 9800,
+              qty: 1,
+              owned: false,
+              target: "rightWall",
+              url: "https://shopee.co.id/search?keyword=Fun+Kids+Party+Ribbon+1+Inch+Satin+Gold"
+            }
+          ]
+        },
+        4: {
+          title: "Konsep 4 — Betlehem Bersalju TikTok (Total Rp 391.100)",
+          items: [
+            {
+              id: "w4_1",
+              name: "Lampu Tirai LED Rumbai Warm White (4 Meter)",
+              desc: "Rumbai 4m cahaya hangat • Rel atas gorden sisi kiri (1) & kanan (1).",
+              price: 34500,
+              qty: 2,
+              owned: false,
+              target: "leftWall",
+              url: "https://shopee.co.id/search?keyword=4+Meter+Tassel+LED+Curtain+Decorative+Lights+Warm+White"
+            },
+            {
+              id: "w4_2",
+              name: "Balon Foil Bintang Emas 45cm (Isi 5 pcs)",
+              desc: "2 pack (10 bintang foil emas) • Gantungan berkilau di sisi gorden kiri & kanan.",
+              price: 12500,
+              qty: 2,
+              owned: false,
+              target: "leftWall",
+              url: "https://shopee.co.id/search?keyword=Balon+Foil+Bintang+Gold+45cm"
+            },
+            {
+              id: "w4_3",
+              name: "Pita Satin 2,5cm Coquette & Tieback (1 Roll ±20m)",
+              desc: "Pita satin emas/biru • Pita coquette besar sudut layar, krans & tieback gorden.",
+              price: 9800,
+              qty: 1,
+              owned: false,
+              target: "rightWall",
+              url: "https://shopee.co.id/search?keyword=Fun+Kids+Party+Ribbon+1+Inch+Satin+Gold"
+            },
+            {
+              id: "w4_4",
+              name: "Krans / Wreath Natal Mini Salju & Pita (20–25 cm)",
+              desc: "4 krans lingkaran Natal aesthetic (2 kiri, 2 kanan) + pita emas (inspirasi TikTok).",
+              price: 9000,
+              qty: 4,
+              owned: false,
+              target: "rightWall",
+              url: "https://shopee.co.id/search?keyword=Wreath+Krans+Natal+Mini+20cm+Murah"
+            }
+          ]
+        }
+      };
+
+      // =========================================================================
+      // 2. PRESET KAMERA (7) & HOTSPOTS 3D
+      // =========================================================================
+      const cameraPresets = {
+        full: { pos: [0, 4.5, 13.6], target: [0, 2.2, -5.2] },
+        stage: { pos: [0, 3.1, 2.5], target: [0, 2.6, -9.2] },
+        treeStable: { pos: [-3.0, 2.5, -1.8], target: [-4.3, 2.1, -8.2] },
+        leftWall: { pos: [1.5, 3.1, 1.0], target: [-7.5, 3.1, -0.5] },
+        rightWall: { pos: [-1.5, 3.1, 1.0], target: [7.5, 3.1, -0.5] },
+        pillars: { pos: [0.6, 3.0, 10.8], target: [0, 2.6, 3.2] },
+        actionCorner: { pos: [3.0, 2.7, 11.8], target: [0, 1.4, 7.6] }
+      };
+
+      const targetViews = {
+        curtain: { pos: [4.2, 3.3, -1.6], target: [5.5, 3.0, -9.2], ring: [5.6, 1.0, -9.0], ringSize: 1.5 },
+        starCurtain: { pos: [-4.2, 4.0, -2.0], target: [-5.5, 4.2, -9.2], ring: [-5.5, 4.2, -9.0], ringSize: 1.3 },
+        tree: { pos: [-3.2, 2.8, -2.6], target: [-4.05, 2.4, -8.25], ring: [-4.05, 0.9, -8.25], ringSize: 1.3 },
+        stable: { pos: [-1.4, 2.5, -2.4], target: [-2.0, 2.1, -8.1], ring: [-2.0, 0.9, -8.1], ringSize: 1.35 },
+        manger: { pos: [-1.3, 1.9, -4.5], target: [-2.0, 1.4, -8.1], ring: [-2.0, 0.9, -8.1], ringSize: 0.9 },
+        gifts: { pos: [-3.6, 2.0, -3.6], target: [-4.05, 1.2, -7.4], ring: [-4.05, 0.9, -7.4], ringSize: 1.0 },
+        leftWall: { pos: [1.4, 3.1, 1.0], target: [-7.5, 3.1, -0.5], ring: [-7.1, 0.12, -0.5], ringSize: 1.6 },
+        rightWall: { pos: [-1.4, 3.1, 1.0], target: [7.5, 3.1, -0.5], ring: [7.1, 0.12, -0.5], ringSize: 1.6 },
+        pillar: { pos: [1.8, 2.9, 8.6], target: [-3.5, 2.8, 3.2], ring: [-3.5, 0.12, 3.2], ringSize: 1.1 },
+        actionCorner: { pos: [2.8, 2.6, 11.4], target: [0, 1.3, 7.6], ring: [0, 0.12, 7.6], ringSize: 1.8 },
+        screen: { pos: [0, 3.2, 1.0], target: [0, 3.1, -9.6], ring: [0, 3.1, -9.4], ringSize: 2.2 }
+      };
+
+      const hotspotsData = [
+        {
+          id: 1,
+          label: "Layar LED Utama (Liturgi 1–4)",
+          pos: [0, 4.1, -9.4],
+          view: targetViews.screen,
+          desc: "Layar LED hitam berbingkai lis emas menampilkan visual dinamis sesuai 4 babak Liturgi Sekolah Minggu.",
+          tip: "Klik bar Liturgi 1–4 di bagian bawah layar untuk melihat perubahan warna lampu & tampilan layar secara langsung."
+        },
+        {
+          id: 2,
+          label: "Bingkai Layar Panggung (Konsep 1–4)",
+          pos: [5.5, 3.8, -8.9],
+          view: targetViews.curtain,
+          desc: "Menyesuaikan konsep aktif: Tirai foil biru-emas/silver + lampu tirai 4m (Konsep 1–2), swag slinger tebal bertingkat (Konsep 3), atau gapura balon & pita coquette (Konsep 4).",
+          tip: "Pilih Konsep 1–4 pada menu hamburger atau Katalog & RAB untuk membandingkan tampilan panggung secara langsung."
+        },
+        {
+          id: 3,
+          label: "Pohon Natal Eksisting & Kado DIY",
+          pos: [-4.05, 3.1, -8.15],
+          view: targetViews.tree,
+          desc: "Pohon Natal eksisting gereja (sudah lengkap dengan hiasan & lampu bawaan) diletakkan di sebelah kanan drum set, dengan tambahan kado kardus DIY di bagian bawah.",
+          tip: "Hiasan pohon tidak perlu dibeli lagi karena memakai ornamen bawaan gereja."
+        },
+        {
+          id: 4,
+          label: "Kandang Betlehem & Palungan",
+          pos: [-2.0, 2.5, -8.0],
+          view: targetViews.stable,
+          desc: "Siluet rangka kandang kayu cokelat berlilit lampu tumblr & top bintang emas, dengan palungan jerami padi kering, kain putih, bayi Yesus, dan poinsettia.",
+          tip: "Posisi kandang di kiri-tengah panggung tidak menghalangi drum set maupun mimbar."
+        },
+        {
+          id: 5,
+          label: "Gorden Kiri Asli (4 Konsep Dekor)",
+          pos: [-7.2, 3.2, -0.5],
+          view: targetViews.leftWall,
+          desc: "Gorden hitam berlipat dengan 5 kolom krem-emas dipertahankan sebagai latar langit malam alami.",
+          tip: "Semua dekorasi digantung dari rel atas atau diikat ringan (tieback) — tanpa beban berat di badan kain."
+        },
+        {
+          id: 6,
+          label: "Gorden Kanan Asli & 2 Unit AC",
+          pos: [7.2, 3.2, -0.5],
+          view: targetViews.rightWall,
+          desc: "Gorden cokelat-emas, panel bermotif, dan dinding putih dengan 2 AC split tetap lega dan aman dari hembusan angin.",
+          tip: "Ornamen gantung dan garland dipasang rapi di bawah garis hembusan 2 unit AC."
+        },
+        {
+          id: 7,
+          label: "2 Pilar Putih Aula",
+          pos: [-3.5, 3.0, 3.2],
+          view: targetViews.pillar,
+          desc: "Dua pilar putih besar di tengah aula dibalut pita biru navy diagonal, pita jumbo glitter emas, dan lilitan lampu tumblr warm white.",
+          tip: "Warna biru navy pada pilar menyatukan nuansa panggung dengan area duduk jemaat."
+        },
+        {
+          id: 8,
+          label: "Pojok Aksi Kasih Natal (Versi Hemat)",
+          pos: [0, 1.9, 7.6],
+          view: targetViews.actionCorner,
+          desc: "Meja belakang aula dihias tumpukan kado DIY kertas kado emas-putih, slinger Natal, lampu tumblr, dan papan pajangan kartu ucapan Natal dari anak Sekolah Minggu.",
+          tip: "Area ini tetap estetik sebagai mini photobooth keluarga tanpa perlu membeli pohon meja keramik."
+        }
+      ];
+
+      // =========================================================================
+      // 3. STATE & THREE.JS GLOBALS (MAX 5 REAL LIGHTS)
+      // =========================================================================
+      let scene, camera, renderer;
+      let screenCanvas, screenCtx, screenTexture;
+      let ambientLight, hemiLight, dirLight, stagePointL, stagePointR;
+      const parLensMaterials = [];
+      const ceilingLightMats = [];
+      const ledPointMats = [];
+      const starEmissiveMats = [];
+      let podiumGroup, highlightRing;
+      let mainConceptGroups = { 1: null, 2: null, 3: null, 4: null };
+      let wallConceptGroups = { 1: null, 2: null, 3: null, 4: null };
+      let currentConcept = 1;
+      let currentLiturgi = 4;
+      let dramaMode = false;
+      let pinsVisible = true;
+      let podiumTargetX = 0;
+      let highlightPulse = 0;
+
+      const camState = {
+        target: new THREE.Vector3(0, 2.2, -5.2),
+        desiredTarget: new THREE.Vector3(0, 2.2, -5.2),
+        spherical: new THREE.Spherical(),
+        desiredSpherical: new THREE.Spherical(),
+        isDragging: false,
+        dragMode: "orbit",
+        prevX: 0,
+        prevY: 0,
+        pinchDist: 0,
+        minRadius: 2.6,
+        maxRadius: 23,
+        minPhi: 0.14,
+        maxPhi: Math.PI * 0.485
+      };
+
+      function formatRupiah(num) {
+        return "Rp" + Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      }
+
+      function showWebGLError(msg) {
+        const el = document.getElementById("webgl-error");
+        const txt = document.getElementById("webgl-error-msg");
+        if (txt && msg) txt.textContent = msg;
+        if (el) el.style.display = "flex";
+      }
+
+      // =========================================================================
+      // 4. INISIALISASI SCENE 3D
+      // =========================================================================
+      function init3D() {
+        if (typeof THREE === "undefined") {
+          showWebGLError("Library Three.js gagal dimuat. Pastikan koneksi internet aktif.");
+          return false;
+        }
+
+        const container = document.getElementById("canvas-container");
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x070b14);
+        scene.fog = new THREE.FogExp2(0x070b14, 0.014);
+
+        camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 90);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        container.appendChild(renderer.domElement);
+
+        setCameraPreset("full", true);
+
+        buildLights();
+        buildHallArchitecture();
+        buildAudienceAndTables();
+        buildStageAndMainDecor();
+        buildThreeWallConcepts();
+        buildHighlightRing();
+        setupCameraControls(renderer.domElement);
+        createHotspotPins();
+
+        setWallConcept(1);
+        applyLiturgi(4);
+
+        window.addEventListener("resize", onWindowResize);
+        return true;
+      }
+
+      // =========================================================================
+      // 5. PENCAHAYAAN RINGAN (TEPAT 5 REAL THREE.JS LIGHTS)
+      // =========================================================================
+      function buildLights() {
+        // 1. AmbientLight
+        ambientLight = new THREE.AmbientLight(0xdbeafe, 0.55);
+        scene.add(ambientLight);
+
+        // 2. HemisphereLight
+        hemiLight = new THREE.HemisphereLight(0xfef3c7, 0x1e1b4b, 0.55);
+        hemiLight.position.set(0, 9, 0);
+        scene.add(hemiLight);
+
+        // 3. DirectionalLight
+        dirLight = new THREE.DirectionalLight(0xfff1d0, 0.72);
+        dirLight.position.set(4, 10, 6);
+        scene.add(dirLight);
+
+        // 4. PointLight (Stage Left / Manger Warm Accent)
+        stagePointL = new THREE.PointLight(0xffb74d, 1.4, 9.5, 1.5);
+        stagePointL.position.set(-3.4, 2.6, -7.8);
+        scene.add(stagePointL);
+
+        // 5. PointLight (Stage Right / Center PAR Accent)
+        stagePointR = new THREE.PointLight(0xfbbf24, 1.2, 10.5, 1.5);
+        stagePointR.position.set(2.4, 2.5, -8.2);
+        scene.add(stagePointR);
+      }
+
+      // =========================================================================
+      // 6. ARSITEKTUR AULA SESUAI FOTO ASLI (GORDEN KIRI & KANAN, 2 AC, 2 PILAR)
+      // =========================================================================
+      function buildHallArchitecture() {
+        // Maroon Red Carpet Floor
+        const floor = new THREE.Mesh(
+          new THREE.PlaneGeometry(15.2, 23),
+          new THREE.MeshStandardMaterial({ color: 0x6b141c, roughness: 0.92 })
+        );
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.set(0, 0, 1);
+        scene.add(floor);
+
+        // Dark Ceiling
+        const ceiling = new THREE.Mesh(
+          new THREE.PlaneGeometry(15.2, 23),
+          new THREE.MeshStandardMaterial({ color: 0x0b0f19, roughness: 0.78 })
+        );
+        ceiling.rotation.x = Math.PI / 2;
+        ceiling.position.set(0, 6.2, 1);
+        scene.add(ceiling);
+
+        // Ceiling Downlights (emissive meshes)
+        const downCoords = [
+          [-4.2, -5], [0, -5], [4.2, -5],
+          [-4.2, 1],  [0, 1],  [4.2, 1],
+          [-4.2, 7],  [0, 7],  [4.2, 7]
+        ];
+        downCoords.forEach(function (c) {
+          const mat = new THREE.MeshBasicMaterial({ color: 0xffe4a0 });
+          const bulb = new THREE.Mesh(new THREE.CircleGeometry(0.16, 12), mat);
+          bulb.rotation.x = Math.PI / 2;
+          bulb.position.set(c[0], 6.18, c[1]);
+          scene.add(bulb);
+          ceilingLightMats.push(mat);
+        });
+
+        // Back wall behind stage & rear wall
+        const stageBack = new THREE.Mesh(
+          new THREE.PlaneGeometry(15.2, 6.2),
+          new THREE.MeshStandardMaterial({ color: 0x1e1610, roughness: 0.85 })
+        );
+        stageBack.position.set(0, 3.1, -10.0);
+        scene.add(stageBack);
+
+        const rearWall = new THREE.Mesh(
+          new THREE.PlaneGeometry(15.2, 6.2),
+          new THREE.MeshStandardMaterial({ color: 0x11131a, roughness: 0.9 })
+        );
+        rearWall.rotation.y = Math.PI;
+        rearWall.position.set(0, 3.1, 12.0);
+        scene.add(rearWall);
+
+        // --- DINDING KIRI (x = -7.5): GORDEN HITAM BERLIPAT + 5 KOLOM KREM-EMAS + REL & STRIP LAMPU ---
+        const blackCurtainMat = new THREE.MeshStandardMaterial({ color: 0x10131c, roughness: 0.92 });
+        const creamCurtainMat = new THREE.MeshStandardMaterial({ color: 0xc2a882, roughness: 0.82 });
+        const pelmetMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.6, metalness: 0.3 });
+
+        // Base backing behind left curtain
+        const leftBack = new THREE.Mesh(new THREE.PlaneGeometry(21, 6.2), blackCurtainMat);
+        leftBack.rotation.y = Math.PI / 2;
+        leftBack.position.set(-7.58, 3.1, 1);
+        scene.add(leftBack);
+
+        // Pleated black curtains along left wall
+        for (let z = -7.2; z <= 8.8; z += 0.52) {
+          const pleat = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 5.4, 7), blackCurtainMat);
+          pleat.scale.set(0.45, 1, 1.35);
+          pleat.position.set(-7.5, 2.75, z);
+          scene.add(pleat);
+        }
+
+        // 5 Vertical Cream-Gold Curtain Columns on Left Wall
+        const leftCreamZ = [-5.4, -2.5, 0.4, 3.3, 6.2];
+        leftCreamZ.forEach(function (cz) {
+          for (let p = -1; p <= 1; p++) {
+            const colPleat = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 5.42, 7), creamCurtainMat);
+            colPleat.scale.set(0.55, 1, 1.15);
+            colPleat.position.set(-7.44, 2.75, cz + p * 0.22);
+            scene.add(colPleat);
+          }
+        });
+
+        // Left Top Curtain Rail / Pelmet + Ceiling Light Strip
+        const leftPelmet = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 17.5), pelmetMat);
+        leftPelmet.position.set(-7.42, 5.52, 0.8);
+        scene.add(leftPelmet);
+
+        const leftLightStripMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4 });
+        ceilingLightMats.push(leftLightStripMat);
+        const leftLightStrip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 17.2), leftLightStripMat);
+        leftLightStrip.position.set(-7.3, 5.68, 0.8);
+        scene.add(leftLightStrip);
+
+        // --- DINDING KANAN (x = +7.5): GORDEN COKELAT-EMAS + PANEL MOTIF + DINDING PUTIH + 2 UNIT AC ---
+        const whiteWallMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.78 });
+        const brownCurtainMat = new THREE.MeshStandardMaterial({ color: 0x5c432c, roughness: 0.86 });
+        const motifPanelMat = new THREE.MeshStandardMaterial({ color: 0x3f2d1d, roughness: 0.82 });
+        const acBodyMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+        const acVentMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
+
+        const rightBaseWall = new THREE.Mesh(new THREE.PlaneGeometry(21, 6.2), whiteWallMat);
+        rightBaseWall.rotation.y = -Math.PI / 2;
+        rightBaseWall.position.set(7.58, 3.1, 1);
+        scene.add(rightBaseWall);
+
+        // Brown patterned wall panels & pleated brown-gold curtain bays
+        const rightCurtainBays = [-5.4, -0.4, 4.6];
+        rightCurtainBays.forEach(function (bz) {
+          for (let p = -3; p <= 3; p++) {
+            const pleat = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 5.4, 7), brownCurtainMat);
+            pleat.scale.set(0.5, 1, 1.2);
+            pleat.position.set(7.46, 2.75, bz + p * 0.24);
+            scene.add(pleat);
+          }
+        });
+
+        // Patterned brown panels between curtain bays
+        [-2.9, 2.1, 7.2].forEach(function (pz) {
+          const panel = new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.8, 1.6), motifPanelMat);
+          panel.position.set(7.52, 2.5, pz);
+          scene.add(panel);
+        });
+
+        // Right Top Curtain Rail / Pelmet
+        const rightPelmet = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 17.5), pelmetMat);
+        rightPelmet.position.set(7.42, 5.52, 0.8);
+        scene.add(rightPelmet);
+
+        // 2 White Split AC Units mounted high on right plain white wall sections
+        [-2.9, 2.1].forEach(function (az) {
+          const ac = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, 1.2), acBodyMat);
+          ac.position.set(7.38, 5.12, az);
+          scene.add(ac);
+          const vent = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 1.0), acVentMat);
+          vent.position.set(7.23, 5.02, az);
+          scene.add(vent);
+        });
+
+        // TWO LARGE WHITE SQUARE STRUCTURAL PILLARS IN CENTER HALL
+        const pillarMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45 });
+        [[-3.5, 3.2], [3.5, 3.2]].forEach(function (pos) {
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.7, 6.2, 0.7), pillarMat);
+          pillar.position.set(pos[0], 3.1, pos[1]);
+          scene.add(pillar);
+        });
+      }
+
+      // =========================================================================
+      // 7. AREA JEMAAT (KURSI MERAH, BARIS VIP HITAM-EMAS, MEJA AKSI KASIH)
+      // =========================================================================
+      function buildAudienceAndTables() {
+        const redFabric = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.75 });
+        const vipCover = new THREE.MeshStandardMaterial({ color: 0x181826, roughness: 0.7 });
+        const goldSash = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.4, metalness: 0.4 });
+        const chromeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 0.8 });
+
+        const seatGeo = new THREE.BoxGeometry(0.46, 0.07, 0.46);
+        const backGeo = new THREE.BoxGeometry(0.45, 0.5, 0.06);
+        const legGeo = new THREE.CylinderGeometry(0.016, 0.016, 0.44, 5);
+        const sashGeo = new THREE.BoxGeometry(0.47, 0.13, 0.08);
+
+        function createChair(x, z, isVip) {
+          const g = new THREE.Group();
+          const mat = isVip ? vipCover : redFabric;
+          const seat = new THREE.Mesh(seatGeo, mat);
+          seat.position.y = 0.44;
+          g.add(seat);
+
+          const back = new THREE.Mesh(backGeo, mat);
+          back.position.set(0, 0.72, 0.2);
+          g.add(back);
+
+          if (isVip) {
+            const sash = new THREE.Mesh(sashGeo, goldSash);
+            sash.position.set(0, 0.72, 0.2);
+            g.add(sash);
+          }
+
+          [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]].forEach(function (lo) {
+            const leg = new THREE.Mesh(legGeo, chromeMat);
+            leg.position.set(lo[0], 0.22, lo[1]);
+            g.add(leg);
+          });
+
+          g.position.set(x, 0, z);
+          scene.add(g);
+        }
+
+        const rowZ = [-4.2, -3.1, -2.0, -0.9, 0.2, 1.3, 4.7];
+        rowZ.forEach(function (z, idx) {
+          const isVip = idx === 0;
+          for (let c = 0; c < 6; c++) {
+            createChair(-5.4 + c * 0.76, z, isVip);
+            createChair(1.6 + c * 0.76, z, isVip);
+          }
+        });
+
+        // Back Tables (Pojok Aksi Kasih)
+        const tableNavy = new THREE.MeshStandardMaterial({ color: 0x0f1f44, roughness: 0.75 });
+        const tableWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
+        const tableGold = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.4, metalness: 0.35 });
+
+        [-2.2, 0, 2.2].forEach(function (tx) {
+          const base = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.78, 0.9), tableNavy);
+          base.position.set(tx, 0.39, 7.6);
+          scene.add(base);
+
+          const runner = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.04, 0.5), tableWhite);
+          runner.position.set(tx, 0.79, 7.6);
+          scene.add(runner);
+
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.06, 0.92), tableGold);
+          trim.position.set(tx, 0.75, 7.6);
+          scene.add(trim);
+        });
+      }
+
+      // =========================================================================
+      // 8. HELPER PEMBUAT ORNAMEN RINGAN & THREE.POINTS LED
+      // =========================================================================
+      function createLedPoints(positionsArray, colorHex, size) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(positionsArray, 3));
+        const mat = new THREE.PointsMaterial({
+          color: colorHex || 0xffe49e,
+          size: size || 0.11,
+          transparent: true,
+          opacity: 0.96
+        });
+        ledPointMats.push(mat);
+        return new THREE.Points(geo, mat);
+      }
+
+      // Authentic Lampu Tirai LED Rumbai: top cable + vertical drop wires + glowing LED bulbs
+      function createLedCurtain(parent, strands, bulbColor, bulbSize) {
+        if (!strands || strands.length === 0) return;
+        const wirePts = [];
+        const bulbPts = [];
+        for (let i = 0; i < strands.length; i++) {
+          const s = strands[i];
+          // Top horizontal cable segment to next strand
+          if (i < strands.length - 1) {
+            const next = strands[i + 1];
+            wirePts.push(s.x, s.yTop, s.z, next.x, next.yTop, next.z);
+          }
+          // Vertical drop wire
+          wirePts.push(s.x, s.yTop, s.z, s.x, s.yBot, s.z);
+          const steps = Math.max(2, Math.round((s.yTop - s.yBot) / 0.26));
+          for (let k = 1; k <= steps; k++) {
+            const t = k / steps;
+            bulbPts.push(s.x, s.yTop - t * (s.yTop - s.yBot), s.z);
+          }
+        }
+        const wireGeo = new THREE.BufferGeometry();
+        wireGeo.setAttribute("position", new THREE.Float32BufferAttribute(wirePts, 3));
+        const wireMat = new THREE.LineBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.62 });
+        parent.add(new THREE.LineSegments(wireGeo, wireMat));
+
+        // Soft warm halo + bright LED core
+        parent.add(createLedPoints(bulbPts, bulbColor || 0xfef08a, (bulbSize || 0.11) * 1.55));
+        parent.add(createLedPoints(bulbPts, 0xffffff, (bulbSize || 0.11) * 0.72));
+      }
+
+      // True 3D Faceted Origami Paper Star Lantern (Lampion Bintang Kertas 3D)
+      function createOrigamiStar3D(size, colorHex, emissiveHex) {
+        const outer = size;
+        const inner = size * 0.42;
+        const depth = size * 0.34;
+        const positions = [];
+        const pts2D = [];
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outer : inner;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          pts2D.push([Math.cos(a) * r, Math.sin(a) * r]);
+        }
+        for (let i = 0; i < 10; i++) {
+          const p1 = pts2D[i];
+          const p2 = pts2D[(i + 1) % 10];
+          // Front pyramid facet
+          positions.push(0, 0, depth, p1[0], p1[1], 0, p2[0], p2[1], 0);
+          // Back pyramid facet
+          positions.push(0, 0, -depth, p2[0], p2[1], 0, p1[0], p1[1], 0);
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geo.computeVertexNormals();
+        const mat = new THREE.MeshStandardMaterial({
+          color: colorHex || 0xfacc15,
+          emissive: emissiveHex || 0xf59e0b,
+          emissiveIntensity: 0.72,
+          roughness: 0.35,
+          metalness: 0.35
+        });
+        starEmissiveMats.push(mat);
+        return new THREE.Mesh(geo, mat);
+      }
+
+      // Wavy, Draped Metallic Foil Tinsel Slinger (berumbai-umbai & bergelombang alami, tidak kaku)
+      function createFluffySlinger(parent, p1, p2, themeOrSnow, tuftCount, waveCount, sagAmp) {
+        const palette = {
+          gold: { main: 0xfacc15, accent: 0xfef08a, cutout: 0xffffff },
+          blue: { main: 0x1d4ed8, accent: 0x60a5fa, cutout: 0xf8fafc },
+          silver: { main: 0xe2e8f0, accent: 0xffffff, cutout: 0xffffff },
+          green: { main: 0x16a34a, accent: 0x4ade80, cutout: 0xffffff }
+        };
+        const cfg = typeof themeOrSnow === "string" && palette[themeOrSnow] ? palette[themeOrSnow] : palette.green;
+        const mainMat = new THREE.MeshStandardMaterial({
+          color: cfg.main,
+          emissive: cfg.main,
+          emissiveIntensity: 0.14,
+          roughness: 0.18,
+          metalness: 0.88,
+          side: THREE.DoubleSide
+        });
+        const accentMat = new THREE.MeshStandardMaterial({
+          color: cfg.accent,
+          emissive: cfg.accent,
+          emissiveIntensity: 0.18,
+          roughness: 0.14,
+          metalness: 0.92,
+          side: THREE.DoubleSide
+        });
+        const cutoutMat = new THREE.MeshStandardMaterial({
+          color: cfg.cutout,
+          emissive: 0xe2e8f0,
+          emissiveIntensity: 0.25,
+          roughness: 0.25,
+          metalness: 0.5,
+          side: THREE.DoubleSide
+        });
+
+        const v1 = new THREE.Vector3(p1[0], p1[1], p1[2]);
+        const v2 = new THREE.Vector3(p2[0], p2[1], p2[2]);
+        const diff = v2.clone().sub(v1);
+        const len = diff.length();
+        const isVertical = Math.abs(diff.y) > Math.max(Math.abs(diff.x), Math.abs(diff.z)) * 1.4;
+        const waves = waveCount || Math.max(1, Math.round(len / 1.4));
+        const amp = sagAmp !== undefined ? sagAmp : (isVertical ? 0.09 : Math.min(0.18, Math.max(0.06, len * 0.04)));
+
+        // Build smooth wavy/draped CatmullRomCurve3 path
+        const curvePts = [];
+        const samples = Math.max(12, Math.round(len * 8));
+        for (let s = 0; s <= samples; s++) {
+          const t = s / samples;
+          const pt = new THREE.Vector3().lerpVectors(v1, v2, t);
+          if (isVertical) {
+            // Soft S-curve sway for vertical hangings
+            pt.x += Math.sin(t * Math.PI * waves) * amp;
+            pt.z += Math.cos(t * Math.PI * waves) * (amp * 0.5);
+          } else {
+            // Natural scalloped gravity drape (bergelombang ke bawah seperti rumbai gantung)
+            const scallop = Math.abs(Math.sin(t * Math.PI * waves));
+            pt.y -= scallop * amp;
+            pt.z += Math.sin(t * Math.PI * waves * 2) * (amp * 0.25);
+          }
+          curvePts.push(pt);
+        }
+        const curve = new THREE.CatmullRomCurve3(curvePts);
+
+        // Soft curved inner volume tube
+        const tubeGeo = new THREE.TubeGeometry(curve, Math.max(16, samples), 0.048, 7, false);
+        parent.add(new THREE.Mesh(tubeGeo, mainMat));
+
+        // Dense drooping metallic foil fringe ribbons + white snowflake cutouts along the curve
+        const stripGeo = new THREE.BoxGeometry(0.026, 0.22, 0.005);
+        const dropGeo = new THREE.BoxGeometry(0.02, 0.16, 0.004);
+        const cutoutGeo = new THREE.CircleGeometry(0.04, 6);
+        const count = Math.max(tuftCount || 24, Math.round(len * 15));
+
+        for (let i = 0; i <= count; i++) {
+          const t = i / count;
+          const p = curve.getPointAt(t);
+
+          for (let k = 0; k < 6; k++) {
+            const needle = new THREE.Mesh(stripGeo, (i + k) % 3 === 0 ? accentMat : mainMat);
+            needle.position.set(p.x, p.y, p.z);
+            needle.rotation.set(k * 0.65 + i * 0.37, i * 0.61 + k * 0.52, (k * Math.PI) / 3 + i * 0.29);
+            parent.add(needle);
+          }
+
+          // Extra soft gravity-drooping tassel fringes hanging slightly below the curve
+          if (!isVertical && i % 2 === 0) {
+            const drop = new THREE.Mesh(dropGeo, i % 4 === 0 ? accentMat : mainMat);
+            drop.position.set(p.x, p.y - 0.075, p.z);
+            drop.rotation.set(0.15 * Math.sin(i), i * 0.7, 0.18 * Math.cos(i));
+            parent.add(drop);
+          }
+
+          if (i % 2 === 0) {
+            const cutout = new THREE.Mesh(cutoutGeo, cutoutMat);
+            const ang = i * 1.7;
+            cutout.position.set(
+              p.x + Math.cos(ang) * 0.068,
+              p.y + Math.sin(ang) * 0.068,
+              p.z + Math.cos(ang * 0.7) * 0.068
+            );
+            cutout.rotation.set(i * 0.5, i * 0.9, i * 0.3);
+            parent.add(cutout);
+          }
+        }
+      }
+
+      function createJumboBow(colorHex) {
+        const g = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({
+          color: colorHex || 0xf59e0b,
+          emissive: colorHex ? 0x0f172a : 0x78350f,
+          emissiveIntensity: 0.25,
+          roughness: 0.3,
+          metalness: 0.6
+        });
+
+        const loopGeo = new THREE.TorusGeometry(0.14, 0.045, 7, 14);
+        const leftLoop = new THREE.Mesh(loopGeo, mat);
+        leftLoop.position.set(-0.13, 0.03, 0);
+        leftLoop.scale.set(1.2, 0.85, 0.6);
+        g.add(leftLoop);
+
+        const rightLoop = new THREE.Mesh(loopGeo, mat);
+        rightLoop.position.set(0.13, 0.03, 0);
+        rightLoop.scale.set(1.2, 0.85, 0.6);
+        g.add(rightLoop);
+
+        const knot = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), mat);
+        g.add(knot);
+
+        const tailGeo = new THREE.BoxGeometry(0.07, 0.28, 0.02);
+        const tailL = new THREE.Mesh(tailGeo, mat);
+        tailL.position.set(-0.08, -0.16, 0);
+        tailL.rotation.z = -0.22;
+        g.add(tailL);
+
+        const tailR = new THREE.Mesh(tailGeo, mat);
+        tailR.position.set(0.08, -0.16, 0);
+        tailR.rotation.z = 0.22;
+        g.add(tailR);
+
+        return g;
+      }
+
+      function createStar3D(size, colorHex, emissiveHex) {
+        const shape = new THREE.Shape();
+        const outer = size;
+        const inner = size * 0.42;
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outer : inner;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          const x = Math.cos(a) * r;
+          const y = Math.sin(a) * r;
+          if (i === 0) shape.moveTo(x, y);
+          else shape.lineTo(x, y);
+        }
+        shape.closePath();
+
+        const geo = new THREE.ExtrudeGeometry(shape, { depth: size * 0.2, bevelEnabled: false });
+        geo.center();
+        const mat = new THREE.MeshStandardMaterial({
+          color: colorHex || 0xfacc15,
+          emissive: emissiveHex || 0xf59e0b,
+          emissiveIntensity: 0.65,
+          roughness: 0.25,
+          metalness: 0.7
+        });
+        starEmissiveMats.push(mat);
+        return new THREE.Mesh(geo, mat);
+      }
+
+      function createPoinsettia() {
+        const g = new THREE.Group();
+        const petalWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
+        const petalGoldMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xd97706, emissiveIntensity: 0.2, roughness: 0.3, metalness: 0.5 });
+        const goldCenter = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.4, metalness: 0.7 });
+        const petalGeo = new THREE.ConeGeometry(0.055, 0.18, 4);
+
+        // Outer tier (6 white glitter petals)
+        for (let i = 0; i < 6; i++) {
+          const p = new THREE.Mesh(petalGeo, petalWhiteMat);
+          const ang = (i * Math.PI * 2) / 6;
+          p.position.set(Math.cos(ang) * 0.09, 0.015, Math.sin(ang) * 0.09);
+          p.rotation.z = -Math.PI / 2 + 0.22;
+          p.rotation.y = -ang;
+          g.add(p);
+        }
+        // Inner staggered tier (6 gold glitter petals)
+        for (let i = 0; i < 6; i++) {
+          const p = new THREE.Mesh(petalGeo, petalGoldMat);
+          const ang = (i * Math.PI * 2) / 6 + Math.PI / 6;
+          p.scale.set(0.75, 0.75, 0.75);
+          p.position.set(Math.cos(ang) * 0.06, 0.035, Math.sin(ang) * 0.06);
+          p.rotation.z = -Math.PI / 2 + 0.35;
+          p.rotation.y = -ang;
+          g.add(p);
+        }
+        // Cluster of golden beads in center
+        [[0, 0.045, 0], [0.02, 0.04, 0.015], [-0.02, 0.04, -0.015]].forEach(function (bp) {
+          const bead = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), goldCenter);
+          bead.position.set(bp[0], bp[1], bp[2]);
+          g.add(bead);
+        });
+        return g;
+      }
+
+      // Authentic Hollow 3D Paper Snowflake with 6 branched arms + inner ring
+      function createSnowflake3D(size) {
+        const g = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          emissive: 0xbae6fd,
+          emissiveIntensity: 0.35,
+          roughness: 0.35
+        });
+        const barGeo = new THREE.BoxGeometry(size * 2, size * 0.11, size * 0.04);
+        const branchGeo = new THREE.BoxGeometry(size * 0.55, size * 0.08, size * 0.04);
+        for (let i = 0; i < 3; i++) {
+          const ang = (i * Math.PI) / 3;
+          const bar = new THREE.Mesh(barGeo, mat);
+          bar.rotation.z = ang;
+          g.add(bar);
+
+          // V-branches at both ends of each axis
+          [1, -1].forEach(function (dir) {
+            const dist = size * 0.62;
+            const cx = Math.cos(ang) * dist * dir;
+            const cy = Math.sin(ang) * dist * dir;
+            const b1 = new THREE.Mesh(branchGeo, mat);
+            b1.position.set(cx, cy, 0);
+            b1.rotation.z = ang + 0.75;
+            g.add(b1);
+            const b2 = new THREE.Mesh(branchGeo, mat);
+            b2.position.set(cx, cy, 0);
+            b2.rotation.z = ang - 0.75;
+            g.add(b2);
+          });
+        }
+        const innerRing = new THREE.Mesh(new THREE.TorusGeometry(size * 0.32, size * 0.04, 5, 6), mat);
+        g.add(innerRing);
+        return g;
+      }
+
+      function createGiftBox(w, h, d, isGold) {
+        const g = new THREE.Group();
+        const boxMat = new THREE.MeshStandardMaterial({
+          color: isGold ? 0xd4af37 : 0xf8fafc,
+          roughness: isGold ? 0.35 : 0.6,
+          metalness: isGold ? 0.55 : 0.08
+        });
+        const ribbonMat = new THREE.MeshStandardMaterial({
+          color: isGold ? 0xfef3c7 : 0xd97706,
+          roughness: 0.3,
+          metalness: 0.5
+        });
+
+        const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMat);
+        box.position.y = h / 2;
+        g.add(box);
+
+        const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h + 0.02, 0.055), ribbonMat);
+        r1.position.y = h / 2;
+        g.add(r1);
+
+        const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.055, h + 0.02, d + 0.02), ribbonMat);
+        r2.position.y = h / 2;
+        g.add(r2);
+
+        return g;
+      }
+
+      // =========================================================================
+      // 9. PANGGUNG, LAYAR LED, POHON NATAL, KANDANG, PILAR & POJOK AKSI KASIH
+      // =========================================================================
+      function buildStageAndMainDecor() {
+        const stageBlack = new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.7 });
+        const goldFrameMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.35, metalness: 0.7 });
+        const ledPositions = [];
+
+        // Stepped Black Stage
+        const stage = new THREE.Mesh(new THREE.BoxGeometry(14.2, 0.85, 4.2), stageBlack);
+        stage.position.set(0, 0.425, -8.0);
+        scene.add(stage);
+
+        const step = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.42, 0.55), stageBlack);
+        step.position.set(0, 0.21, -5.65);
+        scene.add(step);
+
+        // Dynamic Canvas2D LED Screen
+        screenCanvas = document.createElement("canvas");
+        screenCanvas.width = 1024;
+        screenCanvas.height = 512;
+        screenCtx = screenCanvas.getContext("2d");
+        screenTexture = new THREE.CanvasTexture(screenCanvas);
+
+        const screenMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(8.5, 4.05),
+          new THREE.MeshBasicMaterial({ map: screenTexture })
+        );
+        screenMesh.position.set(0, 3.25, -9.65);
+        scene.add(screenMesh);
+
+        // Gold Trim Frame
+        const fTop = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.14, 0.12), goldFrameMat);
+        fTop.position.set(0, 5.32, -9.62);
+        scene.add(fTop);
+        const fBot = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.14, 0.12), goldFrameMat);
+        fBot.position.set(0, 1.18, -9.62);
+        scene.add(fBot);
+        const fL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.26, 0.12), goldFrameMat);
+        fL.position.set(-4.33, 3.25, -9.62);
+        scene.add(fL);
+        const fR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.26, 0.12), goldFrameMat);
+        fR.position.set(4.33, 3.25, -9.62);
+        scene.add(fR);
+
+        // 8 Floor PAR Uplights (emissive lenses, matching stage photo)
+        const parHousingMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4, metalness: 0.6 });
+        [-3.8, -2.7, -1.6, -0.5, 0.5, 1.6, 2.7, 3.8].forEach(function (px) {
+          const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.22, 10), parHousingMat);
+          housing.position.set(px, 0.96, -9.15);
+          housing.rotation.x = -0.35;
+          scene.add(housing);
+
+          const lensMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+          const lens = new THREE.Mesh(new THREE.CircleGeometry(0.11, 10), lensMat);
+          lens.position.set(px, 1.07, -9.19);
+          lens.rotation.x = -Math.PI / 2 - 0.35;
+          scene.add(lens);
+          parLensMaterials.push(lensMat);
+        });
+
+        // Per-Concept Stage Sides & Slinger Themes (1: Emas-Biru, 2: Biru-Silver, 3: Slinger Tebal, 4: TikTok Balon & Salju)
+        [1, 2, 3, 4].forEach(function (cNum) {
+          const mg = new THREE.Group();
+          mg.visible = (cNum === 1);
+          mainConceptGroups[cNum] = mg;
+          scene.add(mg);
+
+          const foilBlueMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.16, metalness: 0.92 });
+          const foilGoldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.16, metalness: 0.92 });
+          const foilSilverMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.16, metalness: 0.92 });
+
+          if (cNum === 1 || cNum === 2) {
+            const altMat = cNum === 1 ? foilGoldMat : foilSilverMat;
+            [-5.6, 5.6].forEach(function (sideX) {
+              const headerBand = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.12, 0.04), altMat);
+              headerBand.position.set(sideX, 5.34, -9.55);
+              mg.add(headerBand);
+
+              for (let i = 0; i < 24; i++) {
+                const xOff = sideX - 1.15 + i * 0.1;
+                const strip = new THREE.Mesh(
+                  new THREE.BoxGeometry(0.048, 4.25, 0.008),
+                  i % 2 === 0 ? foilBlueMat : altMat
+                );
+                strip.position.set(xOff, 3.2, -9.54 + (i % 3) * 0.012);
+                strip.rotation.y = (i % 2 === 0 ? 0.12 : -0.12);
+                mg.add(strip);
+              }
+
+              const stageCurtainStrands = [];
+              for (let s = 0; s < 10; s++) {
+                const sx = sideX - 1.05 + s * 0.23;
+                const drop = (s % 3 === 0) ? 2.6 : (s % 2 === 0 ? 1.9 : 1.35);
+                stageCurtainStrands.push({ x: sx, yTop: 5.32, yBot: 5.32 - drop, z: -9.32 });
+              }
+              createLedCurtain(mg, stageCurtainStrands, 0xfef08a, 0.11);
+            });
+          } else if (cNum === 3) {
+            // Concept 3: Grand Multi-Tiered Metallic Foil Slinger Swags + LED Curtains + Stage Edge Swags
+            // 1) Grand scalloped slinger arch across the TOP of the main LED screen
+            createFluffySlinger(mg, [-4.35, 5.42, -9.5], [0, 5.42, -9.5], "gold", 30, 2, 0.24);
+            createFluffySlinger(mg, [0, 5.42, -9.5], [4.35, 5.42, -9.5], "gold", 30, 2, 0.24);
+            createFluffySlinger(mg, [-4.35, 5.26, -9.47], [0, 5.26, -9.47], "blue", 26, 2, 0.18);
+            createFluffySlinger(mg, [0, 5.26, -9.47], [4.35, 5.26, -9.47], "blue", 26, 2, 0.18);
+
+            [-4.3, 4.3].forEach(function (cx) {
+              const cBow = createJumboBow(0xf59e0b);
+              cBow.scale.set(1.15, 1.15, 1.15);
+              cBow.position.set(cx, 5.36, -9.42);
+              mg.add(cBow);
+            });
+            const archStar = createStar3D(0.26, 0xfacc15, 0xf59e0b);
+            archStar.position.set(0, 5.48, -9.42);
+            mg.add(archStar);
+
+            // 2) Multi-tiered cascading slinger swags + glowing LED strands on Left & Right Stage Bays
+            [-5.6, 5.6].forEach(function (sideX) {
+              createFluffySlinger(mg, [sideX - 1.05, 5.32, -9.46], [sideX + 1.05, 5.32, -9.46], "gold", 18, 2, 0.26);
+              createFluffySlinger(mg, [sideX - 1.05, 4.15, -9.45], [sideX + 1.05, 4.15, -9.45], "blue", 18, 2, 0.26);
+              createFluffySlinger(mg, [sideX - 1.05, 2.95, -9.44], [sideX + 1.05, 2.95, -9.44], "silver", 18, 2, 0.26);
+              createFluffySlinger(mg, [sideX - 1.05, 5.32, -9.44], [sideX - 1.05, 1.35, -9.44], "blue", 24, 3, 0.08);
+              createFluffySlinger(mg, [sideX + 1.05, 5.32, -9.44], [sideX + 1.05, 1.35, -9.44], "gold", 24, 3, 0.08);
+
+              const bayStrands = [];
+              for (let s = 0; s < 8; s++) {
+                const sx = sideX - 0.9 + s * 0.26;
+                const drop = (s % 2 === 0) ? 2.5 : 1.85;
+                bayStrands.push({ x: sx, yTop: 5.3, yBot: 5.3 - drop, z: -9.35 });
+              }
+              createLedCurtain(mg, bayStrands, 0xfef08a, 0.11);
+            });
+
+            // 3) Draped gold-blue slinger swags along the front edge of the stage
+            createFluffySlinger(mg, [-6.0, 0.85, -5.92], [-1.4, 0.85, -5.92], "gold", 28, 3, 0.18);
+            createFluffySlinger(mg, [1.4, 0.85, -5.92], [6.0, 0.85, -5.92], "gold", 28, 3, 0.18);
+            const frontLeds = [];
+            for (let x = -5.8; x <= 5.8; x += 0.45) {
+              if (Math.abs(x) > 1.35) frontLeds.push(x, 0.78, -5.88);
+            }
+            mg.add(createLedPoints(frontLeds, 0xffe49e, 0.11));
+          } else {
+            // Concept 4 (TikTok Research): Balloon Garland Arches + Snow Dakron + Coquette Bows + Mini Picket Fence
+            const bGoldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.18, metalness: 0.75 });
+            const bBlueMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.22, metalness: 0.55 });
+            const bWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.15 });
+            const bMats = [bGoldMat, bBlueMat, bWhiteMat];
+
+            function addBalloonCluster(parent, x, y, z, idx) {
+              const r = 0.16 + (idx % 3) * 0.045;
+              const b = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 10), bMats[idx % 3]);
+              b.scale.set(1, 1.12, 1);
+              b.position.set(x, y, z);
+              parent.add(b);
+            }
+
+            // Balloon Garland Arches flanking Left & Right of LED Screen + Top Corners
+            [-4.6, 4.6].forEach(function (bx, sideIdx) {
+              const dir = sideIdx === 0 ? 1 : -1;
+              for (let i = 0; i < 22; i++) {
+                const t = i / 21;
+                const y = 1.25 + t * 4.1;
+                const x = bx + Math.sin(t * Math.PI) * 0.35 * dir + (i % 2 === 0 ? 0.14 : -0.14);
+                const z = -9.42 + (i % 3) * 0.1;
+                addBalloonCluster(mg, x, y, z, i + sideIdx);
+              }
+              // Top horizontal arch extension
+              for (let j = 0; j < 10; j++) {
+                const x = bx + dir * (0.2 + j * 0.22);
+                const y = 5.32 + (j % 2 === 0 ? 0.14 : -0.12);
+                addBalloonCluster(mg, x, y, -9.38 + (j % 2) * 0.08, j);
+              }
+              // Giant Coquette Satin Bow at top corner
+              const coqBow = createJumboBow(0xf59e0b);
+              coqBow.scale.set(1.45, 1.45, 1.45);
+              coqBow.position.set(bx + dir * 0.35, 5.25, -9.18);
+              mg.add(coqBow);
+            });
+
+            // Soft Fluffy White Snow Dakron along front stage edge & around Bethlehem Stable
+            const dakronMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.92 });
+            for (let x = -5.8; x <= 5.8; x += 0.42) {
+              if (Math.abs(x) < 1.2) continue;
+              const puff = new THREE.Mesh(new THREE.SphereGeometry(0.24 + (Math.abs(Math.sin(x)) * 0.08), 8, 6), dakronMat);
+              puff.scale.set(1.3, 0.42, 0.9);
+              puff.position.set(x, 0.88, -6.02);
+              mg.add(puff);
+            }
+            for (let x = -3.1; x <= -0.9; x += 0.34) {
+              const sPuff = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), dakronMat);
+              sPuff.scale.set(1.2, 0.38, 1.0);
+              sPuff.position.set(x, 0.88, -7.85);
+              mg.add(sPuff);
+            }
+
+            // White Mini Picket Fence in front of Pojok Aksi Kasih Photobooth Table
+            const fenceMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+            [-2.4, 2.4].forEach(function (fx) {
+              const rail = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.04, 0.03), fenceMat);
+              rail.position.set(fx, 0.42, 8.15);
+              mg.add(rail);
+              for (let p = -0.75; p <= 0.75; p += 0.25) {
+                const picket = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.56, 0.03), fenceMat);
+                picket.position.set(fx + p, 0.28, 8.15);
+                mg.add(picket);
+              }
+            });
+          }
+
+          // Concept-themed Metallic Slingers on Stable Base, Mimbar, & Pojok Aksi Kasih Table
+          const slingerTheme = cNum === 1 ? "gold" : (cNum === 2 ? "silver" : "blue");
+          createFluffySlinger(mg, [-2.95, 0.93, -7.96], [-1.05, 0.93, -7.96], slingerTheme, 18);
+          createFluffySlinger(mg, [-2.6, 0.85, 7.95], [2.6, 0.85, 7.95], slingerTheme, 34);
+
+          // Concept-themed Slinger wrap cleanly around Pillars (front + sides)
+          [-3.5, 3.5].forEach(function (px) {
+            createFluffySlinger(mg, [px - 0.38, 2.55, 3.58], [px + 0.38, 2.55, 3.58], slingerTheme, 12);
+            createFluffySlinger(mg, [px - 0.38, 2.55, 2.82], [px - 0.38, 2.55, 3.58], slingerTheme, 12);
+            createFluffySlinger(mg, [px + 0.38, 2.55, 2.82], [px + 0.38, 2.55, 3.58], slingerTheme, 12);
+          });
+        });
+
+        // Re-styled Christmas Tree (Left Stage)
+        const treeGroup = new THREE.Group();
+        const pineMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.85 });
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 });
+
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.21, 0.6, 8), trunkMat);
+        trunk.position.y = 0.3;
+        treeGroup.add(trunk);
+
+        [
+          { r: 1.1, h: 1.2, y: 1.05 },
+          { r: 0.88, h: 1.1, y: 1.82 },
+          { r: 0.64, h: 1.0, y: 2.55 },
+          { r: 0.4, h: 0.8, y: 3.18 }
+        ].forEach(function (t) {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.h, 12), pineMat);
+          cone.position.y = t.y;
+          treeGroup.add(cone);
+        });
+
+        const ballGoldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.18, metalness: 0.85 });
+        const ballWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.25 });
+        const ballNavyMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.2, metalness: 0.75 });
+        const ballGeo = new THREE.SphereGeometry(0.072, 10, 10);
+        const capGeo = new THREE.CylinderGeometry(0.018, 0.022, 0.025, 6);
+        const treeWirePts = [];
+
+        for (let i = 0; i < 24; i++) {
+          const hNorm = i / 24;
+          const y = 0.72 + hNorm * 2.65;
+          const rad = (1 - hNorm * 0.78) * 1.04;
+          const ang = i * 2.15;
+          const bMat = i % 3 === 0 ? ballGoldMat : (i % 3 === 1 ? ballWhiteMat : ballNavyMat);
+          const ball = new THREE.Mesh(ballGeo, bMat);
+          ball.position.set(Math.cos(ang) * rad, y, Math.sin(ang) * rad);
+          treeGroup.add(ball);
+
+          const cap = new THREE.Mesh(capGeo, ballGoldMat);
+          cap.position.set(Math.cos(ang) * rad, y + 0.075, Math.sin(ang) * rad);
+          treeGroup.add(cap);
+
+          const wx = -4.05 + Math.cos(ang + 0.5) * (rad + 0.04);
+          const wy = 0.85 + y + 0.06;
+          const wz = -8.25 + Math.sin(ang + 0.5) * (rad + 0.04);
+          ledPositions.push(wx, wy, wz);
+          treeWirePts.push(new THREE.Vector3(wx, wy, wz));
+        }
+        const treeWireMat = new THREE.LineBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.48 });
+        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(treeWirePts), treeWireMat));
+
+        [[0.62, 1.48, 0.52], [-0.48, 2.15, 0.48]].forEach(function (bp) {
+          const bow = createJumboBow();
+          bow.scale.set(0.65, 0.65, 0.65);
+          bow.position.set(bp[0], bp[1], bp[2]);
+          treeGroup.add(bow);
+        });
+
+        const treeStar = createStar3D(0.24);
+        treeStar.position.set(0, 3.74, 0);
+        treeGroup.add(treeStar);
+
+        treeGroup.position.set(-4.05, 0.85, -8.25);
+        scene.add(treeGroup);
+
+        // Gift Boxes (S, M, L) arranged forward in front of Existing Tree
+        [
+          { x: -3.85, z: -7.05, w: 0.44, h: 0.36, d: 0.44, g: true, rot: 0.2 },
+          { x: -3.4, z: -7.18, w: 0.34, h: 0.28, d: 0.34, g: false, rot: -0.3 },
+          { x: -4.32, z: -7.02, w: 0.32, h: 0.26, d: 0.32, g: false, rot: 0.45 },
+          { x: -3.85, z: -7.05, w: 0.24, h: 0.2, d: 0.24, g: false, rot: -0.1, yOff: 0.36 },
+          { x: -3.55, z: -6.78, w: 0.3, h: 0.24, d: 0.3, g: true, rot: 0.35 },
+          { x: -4.1, z: -6.75, w: 0.28, h: 0.22, d: 0.28, g: false, rot: -0.22 },
+          { x: -4.55, z: -6.88, w: 0.24, h: 0.2, d: 0.24, g: true, rot: 0.15 },
+          { x: -4.32, z: -7.02, w: 0.2, h: 0.18, d: 0.2, g: true, rot: -0.25, yOff: 0.26 }
+        ].forEach(function (gs) {
+          const box = createGiftBox(gs.w, gs.h, gs.d, gs.g);
+          box.position.set(gs.x, 0.85 + (gs.yOff || 0), gs.z);
+          box.rotation.y = gs.rot;
+          scene.add(box);
+        });
+
+        // Bethlehem Stable Silhouette & Wooden Manger
+        const stableGroup = new THREE.Group();
+        const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b3e26, roughness: 0.85 });
+
+        const postL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.0, 0.11), woodMat);
+        postL.position.set(-1.0, 1.0, 0);
+        stableGroup.add(postL);
+        const postR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.0, 0.11), woodMat);
+        postR.position.set(1.0, 1.0, 0);
+        stableGroup.add(postR);
+
+        const roofL = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.11, 0.13), woodMat);
+        roofL.position.set(-0.54, 2.34, 0);
+        roofL.rotation.z = 0.56;
+        stableGroup.add(roofL);
+        const roofR = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.11, 0.13), woodMat);
+        roofR.position.set(0.54, 2.34, 0);
+        roofR.rotation.z = -0.56;
+        stableGroup.add(roofR);
+
+        const stableStar = createStar3D(0.22);
+        stableStar.position.set(0, 2.9, 0.04);
+        stableGroup.add(stableStar);
+
+        // Tumblr lights along stable frame (centered at x = -2.0, z = -8.1)
+        for (let y = 0.2; y <= 2.0; y += 0.3) {
+          ledPositions.push(-2.0 - 1.0, 0.85 + y, -8.02);
+          ledPositions.push(-2.0 + 1.0, 0.85 + y, -8.02);
+        }
+        for (let t = 0; t <= 5; t++) {
+          const f = t / 5;
+          ledPositions.push(-2.0 - 1.05 + f * 1.05, 0.85 + 2.0 + f * 0.7, -8.01);
+          ledPositions.push(-2.0 + 1.05 - f * 1.05, 0.85 + 2.0 + f * 0.7, -8.01);
+        }
+
+        // Manger + Hay + White Cloth + Baby Jesus + Poinsettias
+        const hayMat = new THREE.MeshStandardMaterial({ color: 0xd9a036, roughness: 0.95 });
+        const whiteClothMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 });
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde2c4, roughness: 0.6 });
+
+        const trough = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.24, 0.46), woodMat);
+        trough.position.y = 0.42;
+        stableGroup.add(trough);
+
+        const hayMound = new THREE.Mesh(new THREE.SphereGeometry(0.44, 10, 7), hayMat);
+        hayMound.scale.set(1.05, 0.36, 0.56);
+        hayMound.position.y = 0.54;
+        stableGroup.add(hayMound);
+
+        // Crisscrossing natural dried straw stalks
+        const strawGeo = new THREE.CylinderGeometry(0.008, 0.01, 0.42, 4);
+        for (let st = 0; st < 14; st++) {
+          const stalk = new THREE.Mesh(strawGeo, hayMat);
+          stalk.position.set(-0.28 + (st % 7) * 0.09, 0.57, -0.14 + (st % 3) * 0.14);
+          stalk.rotation.z = Math.PI / 2 + (st % 2 === 0 ? 0.28 : -0.28);
+          stalk.rotation.y = (st * 0.65);
+          stableGroup.add(stalk);
+        }
+
+        const swaddle = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 0.34, 8), whiteClothMat);
+        swaddle.rotation.z = Math.PI / 2;
+        swaddle.position.set(0.04, 0.65, 0);
+        stableGroup.add(swaddle);
+
+        const babyHead = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), skinMat);
+        babyHead.position.set(-0.16, 0.67, 0);
+        stableGroup.add(babyHead);
+
+        [-0.82, 0.82].forEach(function (px) {
+          const p = createPoinsettia();
+          p.position.set(px, 0.08, 0.26);
+          stableGroup.add(p);
+        });
+
+        stableGroup.position.set(-2.0, 0.85, -8.1);
+        scene.add(stableGroup);
+
+        // Movable White Center Podium (slightly center-right to balance stable)
+        podiumGroup = new THREE.Group();
+        const podiumWhite = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 });
+        const podiumGray = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
+
+        const pBase = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.08, 0.54), podiumGray);
+        pBase.position.y = 0.04;
+        podiumGroup.add(pBase);
+
+        const pBody = new THREE.Mesh(new THREE.BoxGeometry(0.52, 1.1, 0.36), podiumWhite);
+        pBody.position.y = 0.61;
+        podiumGroup.add(pBody);
+
+        const pTop = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.07, 0.54), podiumWhite);
+        pTop.position.set(0, 1.18, 0.02);
+        pTop.rotation.x = 0.16;
+        podiumGroup.add(pTop);
+
+        const pBow = createJumboBow();
+        pBow.scale.set(0.65, 0.65, 0.65);
+        pBow.position.set(0, 0.86, 0.2);
+        podiumGroup.add(pBow);
+
+        createFluffySlinger(podiumGroup, [-0.36, 1.13, 0.24], [0.36, 1.13, 0.24], "gold", 10);
+
+        podiumGroup.position.set(0.35, 0.85, -6.9);
+        scene.add(podiumGroup);
+
+        // Left Stage: Full Drum Set (matching stage photo)
+        const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.6 });
+        const chromeMetal = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.2, metalness: 0.85 });
+        const drumBlack = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.4 });
+        const drumHead = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+        const cymbalGold = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.25, metalness: 0.85 });
+
+        const drumGroup = new THREE.Group();
+        // Bass Drum
+        const bassDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.46, 14), drumBlack);
+        bassDrum.rotation.x = Math.PI / 2;
+        bassDrum.position.set(0, 0.35, 0);
+        drumGroup.add(bassDrum);
+        const bassHead = new THREE.Mesh(new THREE.CircleGeometry(0.32, 14), drumHead);
+        bassHead.position.set(0, 0.35, 0.235);
+        drumGroup.add(bassHead);
+        // Snare + 2 Rack Toms + Floor Tom
+        [
+          { x: -0.34, y: 0.62, z: 0.08, r: 0.17, h: 0.14 },
+          { x: -0.14, y: 0.78, z: -0.02, r: 0.14, h: 0.18 },
+          { x: 0.16, y: 0.78, z: -0.02, r: 0.15, h: 0.18 },
+          { x: 0.42, y: 0.46, z: 0.05, r: 0.2, h: 0.38 }
+        ].forEach(function (d) {
+          const shell = new THREE.Mesh(new THREE.CylinderGeometry(d.r, d.r, d.h, 12), drumBlack);
+          shell.position.set(d.x, d.y, d.z);
+          drumGroup.add(shell);
+          const topHead = new THREE.Mesh(new THREE.CircleGeometry(d.r * 0.94, 12), drumHead);
+          topHead.rotation.x = -Math.PI / 2;
+          topHead.position.set(d.x, d.y + d.h / 2 + 0.005, d.z);
+          drumGroup.add(topHead);
+        });
+        // Cymbal Stands & Brass Cymbals (Hi-hat, Crash, Ride)
+        [
+          { x: -0.52, y: 0.92, z: 0.12, r: 0.18 },
+          { x: -0.35, y: 1.15, z: -0.14, r: 0.22 },
+          { x: 0.46, y: 1.08, z: -0.12, r: 0.24 }
+        ].forEach(function (c) {
+          const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, c.y, 6), chromeMetal);
+          stand.position.set(c.x, c.y / 2, c.z);
+          drumGroup.add(stand);
+          const cym = new THREE.Mesh(new THREE.CylinderGeometry(c.r, c.r * 1.05, 0.012, 14), cymbalGold);
+          cym.position.set(c.x, c.y, c.z);
+          cym.rotation.x = 0.14;
+          drumGroup.add(cym);
+        });
+        // Drum Throne (Stool)
+        const thronePost = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.48, 6), chromeMetal);
+        thronePost.position.set(0, 0.24, -0.45);
+        drumGroup.add(thronePost);
+        const throneSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.08, 12), drumBlack);
+        throneSeat.position.set(0, 0.5, -0.45);
+        drumGroup.add(throneSeat);
+
+        drumGroup.position.set(-5.45, 0.85, -7.1);
+        drumGroup.rotation.y = 0.25;
+        scene.add(drumGroup);
+
+        // Right Stage: Keyboard + White Chair + Music Stand + Speakers + Subwoofers
+        const kbGroup = new THREE.Group();
+        const kbBody = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.1, 0.4), darkMetal);
+        kbBody.position.y = 0.86;
+        kbGroup.add(kbBody);
+        const keys = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.03, 0.17), podiumWhite);
+        keys.position.set(0, 0.92, 0.08);
+        kbGroup.add(keys);
+        const xLeg1 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.08, 0.05), darkMetal);
+        xLeg1.position.y = 0.44;
+        xLeg1.rotation.z = 0.6;
+        kbGroup.add(xLeg1);
+        const xLeg2 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.08, 0.05), darkMetal);
+        xLeg2.position.y = 0.44;
+        xLeg2.rotation.z = -0.6;
+        kbGroup.add(xLeg2);
+        kbGroup.position.set(4.85, 0.85, -7.2);
+        kbGroup.rotation.y = -0.22;
+        scene.add(kbGroup);
+
+        // White Keyboardist Chair
+        const kbChairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.42), podiumWhite);
+        kbChairSeat.position.set(4.95, 1.3, -7.85);
+        scene.add(kbChairSeat);
+        const kbChairBack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.05), podiumWhite);
+        kbChairBack.position.set(4.95, 1.54, -8.04);
+        scene.add(kbChairBack);
+
+        const mPole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.0, 6), darkMetal);
+        mPole.position.set(3.75, 1.35, -7.3);
+        scene.add(mPole);
+        const mPlate = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.32, 0.03), darkMetal);
+        mPlate.position.set(3.75, 1.88, -7.3);
+        mPlate.rotation.x = -0.35;
+        scene.add(mPlate);
+
+        // PA Speakers + Subwoofers on Left & Right Stage Corners (matching photo)
+        [-6.6, 6.6].forEach(function (sx) {
+          const sub = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.55), drumBlack);
+          sub.position.set(sx, 1.18, -6.5);
+          scene.add(sub);
+          const spk = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.92, 0.45), darkMetal);
+          spk.position.set(sx, 2.35, -6.5);
+          scene.add(spk);
+          const spkStand = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.9, 6), darkMetal);
+          spkStand.position.set(sx, 1.75, -6.5);
+          scene.add(spkStand);
+        });
+
+        // 2 White Pillars Decorated with Slim Satin Ribbons (Navy & Gold) + Tumblr LEDs
+        const ribbonNavyMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.55 });
+        const ribbonGoldMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.35, metalness: 0.6 });
+
+        [-3.5, 3.5].forEach(function (px) {
+          const pillarWirePts = [];
+          for (let h = 0.9; h <= 5.2; h += 0.95) {
+            const band = new THREE.Mesh(new THREE.BoxGeometry(0.73, 0.08, 0.73), h % 1.9 < 0.95 ? ribbonNavyMat : ribbonGoldMat);
+            band.position.set(px, h, 3.2);
+            band.rotation.z = 0.12;
+            scene.add(band);
+
+            [[-0.38, 0.38], [0.38, 0.38], [0.38, -0.38], [-0.38, -0.38]].forEach(function (o) {
+              ledPositions.push(px + o[0], h + 0.06, 3.2 + o[1]);
+              pillarWirePts.push(new THREE.Vector3(px + o[0], h + 0.06, 3.2 + o[1]));
+            });
+          }
+          scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pillarWirePts), treeWireMat));
+
+          const pBow = createJumboBow();
+          pBow.scale.set(0.95, 0.95, 0.95);
+          pBow.position.set(px, 3.05, 3.6);
+          scene.add(pBow);
+        });
+
+        // Pojok Aksi Kasih (DIY Gift Boxes + Slinger + Tumblr LEDs + Greeting Card Display)
+        [-2.1, 2.1].forEach(function (tx) {
+          const g1 = createGiftBox(0.34, 0.28, 0.34, true);
+          g1.position.set(tx + 0.22, 0.81, 7.58);
+          g1.rotation.y = 0.2;
+          scene.add(g1);
+          const g2 = createGiftBox(0.24, 0.22, 0.24, false);
+          g2.position.set(tx - 0.22, 0.81, 7.65);
+          g2.rotation.y = -0.25;
+          scene.add(g2);
+          const g3 = createGiftBox(0.2, 0.18, 0.2, false);
+          g3.position.set(tx + 0.22, 1.09, 7.58);
+          scene.add(g3);
+
+          ledPositions.push(tx - 0.3, 0.92, 7.85);
+          ledPositions.push(tx, 0.95, 7.85);
+          ledPositions.push(tx + 0.3, 0.92, 7.85);
+        });
+
+        const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.92, 0.06), woodMat);
+        boardFrame.position.set(0, 1.3, 7.55);
+        scene.add(boardFrame);
+        const boardBg = new THREE.Mesh(new THREE.PlaneGeometry(1.32, 0.8), new THREE.MeshStandardMaterial({ color: 0x0f1f44, roughness: 0.8 }));
+        boardBg.position.set(0, 1.3, 7.59);
+        scene.add(boardBg);
+
+        const cardCols = [0xfef08a, 0xf8fafc, 0xfca5a5, 0x93c5fd, 0xfde68a];
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 5; c++) {
+            const card = new THREE.Mesh(
+              new THREE.PlaneGeometry(0.18, 0.22),
+              new THREE.MeshBasicMaterial({ color: cardCols[(r * 5 + c) % cardCols.length] })
+            );
+            card.position.set(-0.46 + c * 0.23, 1.46 - r * 0.3, 7.6);
+            card.rotation.z = (c % 2 === 0 ? 1 : -1) * 0.06;
+            scene.add(card);
+          }
+        }
+
+        // Single batched THREE.Points for all main stage/tree/pillar LEDs
+        scene.add(createLedPoints(ledPositions, 0xffe49e, 0.11));
+      }
+
+      // =========================================================================
+      // 10. 3 KONSEP DINDING GORDEN ASLI (SWITCHABLE LIVE)
+      // =========================================================================
+      function buildThreeWallConcepts() {
+        const leftCreamZ = [-5.4, -2.5, 0.4, 3.3, 6.2];
+        const rightBayZ = [-5.4, -0.4, 4.6];
+        const stringMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 });
+        const navyTieMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.5, metalness: 0.2 });
+        const goldSatinMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.35, metalness: 0.55 });
+
+        function addHangString(parent, x, yTop, yBot, z) {
+          const pts = [new THREE.Vector3(x, yTop, z), new THREE.Vector3(x, yBot, z)];
+          const geo = new THREE.BufferGeometry().setFromPoints(pts);
+          parent.add(new THREE.Line(geo, stringMat));
+        }
+
+        // -----------------------------------------------------------------------
+        // OPSI 1: TIEBACK PITA & BINTANG (DEFAULT)
+        // -----------------------------------------------------------------------
+        const g1 = new THREE.Group();
+        const leftStrands1 = [];
+        const rightStrands1 = [];
+
+        // Authentic Lampu Tirai LED Rumbai 4m (top cable + vertical drop wires + glowing LEDs)
+        for (let z = -6.8; z <= 7.8; z += 0.55) {
+          const idx = Math.round((z + 6.8) / 0.55);
+          const dropLen = (idx % 3 === 0) ? 1.55 : (idx % 2 === 0 ? 1.1 : 0.8);
+          leftStrands1.push({ x: -7.24, yTop: 5.36, yBot: 5.36 - dropLen, z: z });
+
+          const nearAC = Math.abs(z - (-2.9)) < 0.85 || Math.abs(z - 2.1) < 0.85;
+          const rStartY = nearAC ? 4.65 : 5.36;
+          const rDrop = nearAC ? 0.65 : dropLen;
+          rightStrands1.push({ x: 7.24, yTop: rStartY, yBot: rStartY - rDrop, z: z });
+        }
+        createLedCurtain(g1, leftStrands1, 0xfef08a, 0.11);
+        createLedCurtain(g1, rightStrands1, 0xfef08a, 0.11);
+
+        // 4 Origami 3D Paper Star Lanterns (2 Left, 2 Right) staggered heights from top rail
+        const starLanternLeftZ = [-3.6, 2.2];
+        starLanternLeftZ.forEach(function (z, idx) {
+          const yPos = idx % 2 === 0 ? 4.2 : 3.7;
+          const star = createOrigamiStar3D(0.26, 0xfde047, 0xf59e0b);
+          star.rotation.y = Math.PI / 2;
+          star.position.set(-7.16, yPos, z);
+          g1.add(star);
+          addHangString(g1, -7.16, 5.45, yPos + 0.22, z);
+        });
+
+        const starLanternRightZ = [-3.8, 3.6];
+        starLanternRightZ.forEach(function (z, idx) {
+          const yPos = idx % 2 === 0 ? 4.0 : 3.6; // Safely below AC units
+          const star = createOrigamiStar3D(0.26, 0xfde047, 0xf59e0b);
+          star.rotation.y = -Math.PI / 2;
+          star.position.set(7.16, yPos, z);
+          g1.add(star);
+          addHangString(g1, 7.16, 4.85, yPos + 0.22, z);
+        });
+
+        // Tieback Navy Satin Ribbon + 4 Glitter Poinsettias (2 Left, 2 Right)
+        leftCreamZ.forEach(function (cz, idx) {
+          const tie = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.72), navyTieMat);
+          tie.position.set(-7.32, 2.15, cz);
+          g1.add(tie);
+
+          if (idx === 1 || idx === 3) {
+            const flower = createPoinsettia();
+            flower.rotation.z = -Math.PI / 2;
+            flower.scale.set(1.15, 1.15, 1.15);
+            flower.position.set(-7.22, 2.15, cz);
+            g1.add(flower);
+          }
+        });
+
+        rightBayZ.forEach(function (bz, idx) {
+          const tie = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 1.25), navyTieMat);
+          tie.position.set(7.32, 2.15, bz);
+          g1.add(tie);
+
+          if (idx === 0 || idx === 2) {
+            const flower = createPoinsettia();
+            flower.rotation.z = Math.PI / 2;
+            flower.scale.set(1.15, 1.15, 1.15);
+            flower.position.set(7.22, 2.15, bz);
+            g1.add(flower);
+          }
+        });
+
+        wallConceptGroups[1] = g1;
+        scene.add(g1);
+
+        // -----------------------------------------------------------------------
+        // OPSI 2: TIRAI RUMBAI & SNOWFLAKE (GORDEN JATUH LURUS)
+        // -----------------------------------------------------------------------
+        const g2 = new THREE.Group();
+        const leftStrands2 = [];
+        const rightStrands2 = [];
+
+        // Authentic Lampu Tirai LED Rumbai 4m along top rails (Left & Right)
+        for (let z = -6.8; z <= 7.6; z += 0.58) {
+          const idx = Math.round((z + 6.8) / 0.58);
+          const dropLen = (idx % 3 === 0) ? 1.5 : (idx % 2 === 0 ? 1.05 : 0.78);
+          leftStrands2.push({ x: -7.24, yTop: 5.36, yBot: 5.36 - dropLen, z: z });
+
+          const nearAC = Math.abs(z - (-2.9)) < 0.85 || Math.abs(z - 2.1) < 0.85;
+          const rStartY = nearAC ? 4.65 : 5.36;
+          const rDrop = nearAC ? 0.65 : dropLen;
+          rightStrands2.push({ x: 7.24, yTop: rStartY, yBot: rStartY - rDrop, z: z });
+        }
+        createLedCurtain(g2, leftStrands2, 0xfef08a, 0.11);
+        createLedCurtain(g2, rightStrands2, 0xfef08a, 0.11);
+
+        // Tiered Hollow 3D White Snowflakes (24 pcs = 6 vertical garlands per side x 2 tiered snowflakes)
+        for (let z = -5.8; z <= 6.8; z += 2.2) {
+          const sfL1 = createSnowflake3D(0.22);
+          sfL1.rotation.y = Math.PI / 2;
+          sfL1.position.set(-7.16, 3.45, z);
+          g2.add(sfL1);
+          const sfL2 = createSnowflake3D(0.16);
+          sfL2.rotation.y = Math.PI / 2;
+          sfL2.position.set(-7.16, 2.6, z);
+          g2.add(sfL2);
+          addHangString(g2, -7.16, 5.45, 2.6, z);
+
+          const sfR1 = createSnowflake3D(0.22);
+          sfR1.rotation.y = -Math.PI / 2;
+          sfR1.position.set(7.16, 3.35, z);
+          g2.add(sfR1);
+          const sfR2 = createSnowflake3D(0.16);
+          sfR2.rotation.y = -Math.PI / 2;
+          sfR2.position.set(7.16, 2.5, z);
+          g2.add(sfR2);
+          addHangString(g2, 7.16, 4.85, 2.5, z);
+        }
+
+        [-3.2, 3.4].forEach(function (gz) {
+          const goldS = createStar3D(0.14, 0xfacc15, 0xd97706);
+          goldS.rotation.y = Math.PI / 2;
+          goldS.position.set(-7.18, 2.5, gz);
+          g2.add(goldS);
+          addHangString(g2, -7.18, 5.45, 2.64, gz);
+
+          const goldSR = createStar3D(0.14, 0xfacc15, 0xd97706);
+          goldSR.rotation.y = -Math.PI / 2;
+          goldSR.position.set(7.18, 2.5, gz);
+          g2.add(goldSR);
+          addHangString(g2, 7.18, 4.85, 2.64, gz);
+        });
+
+        // Small Velvet Star Bows pinned lightly at top of cream & brown curtain columns
+        leftCreamZ.forEach(function (cz) {
+          const bow = createJumboBow(0x1e3a8a);
+          bow.rotation.y = Math.PI / 2;
+          bow.scale.set(0.65, 0.65, 0.65);
+          bow.position.set(-7.26, 5.1, cz);
+          g2.add(bow);
+        });
+        rightBayZ.forEach(function (bz) {
+          const bow = createJumboBow(0x1e3a8a);
+          bow.rotation.y = -Math.PI / 2;
+          bow.scale.set(0.65, 0.65, 0.65);
+          bow.position.set(7.26, 5.1, bz);
+          g2.add(bow);
+        });
+
+        wallConceptGroups[2] = g2;
+        scene.add(g2);
+
+        // -----------------------------------------------------------------------
+        // OPSI 3: SLINGER REL ATAS & PITA
+        // -----------------------------------------------------------------------
+        const g3 = new THREE.Group();
+        const led3 = [];
+        const wireL3 = [];
+        const wireR3 = [];
+        const ballGoldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.2, metalness: 0.85 });
+        const ballWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 });
+        const smallBallGeo = new THREE.SphereGeometry(0.06, 8, 8);
+
+        // Thick Metallic Foil Slingers resting neatly on top curtain rail (Left: Y=5.32; Right: Y=4.72 below AC units)
+        createFluffySlinger(g3, [-7.32, 5.32, -6.8], [-7.32, 5.32, 7.6], "gold", 38);
+        createFluffySlinger(g3, [7.32, 4.72, -6.8], [7.32, 4.72, 7.6], "blue", 38);
+
+        for (let z = -6.8; z <= 7.6; z += 0.42) {
+          const wave = Math.sin(z * 2.5) * 0.08;
+          led3.push(-7.18, 5.3 + wave, z);
+          wireL3.push(new THREE.Vector3(-7.18, 5.3 + wave, z));
+          led3.push(7.18, 4.7 + wave, z);
+          wireR3.push(new THREE.Vector3(7.18, 4.7 + wave, z));
+
+          if (Math.round(z * 10) % 2 === 0) {
+            const bL = new THREE.Mesh(smallBallGeo, z > 0 ? ballGoldMat : ballWhiteMat);
+            bL.position.set(-7.22, 5.15, z);
+            g3.add(bL);
+            const bR = new THREE.Mesh(smallBallGeo, z < 0 ? ballGoldMat : ballWhiteMat);
+            bR.position.set(7.22, 4.55, z);
+            g3.add(bR);
+          }
+        }
+        const slingerWireMat = new THREE.LineBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.5 });
+        g3.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(wireL3), slingerWireMat));
+        g3.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(wireR3), slingerWireMat));
+        g3.add(createLedPoints(led3, 0xffe49e, 0.12));
+
+        // 3 Gold Jumbo Bows on Left Rail Junctions & 3 on Right Rail Junctions
+        [-4.2, 0.4, 5.0].forEach(function (jz) {
+          const bowL = createJumboBow(0xf59e0b);
+          bowL.rotation.y = Math.PI / 2;
+          bowL.scale.set(1.1, 1.1, 1.1);
+          bowL.position.set(-7.2, 5.26, jz);
+          g3.add(bowL);
+
+          const bowR = createJumboBow(0xf59e0b);
+          bowR.rotation.y = -Math.PI / 2;
+          bowR.scale.set(1.1, 1.1, 1.1);
+          bowR.position.set(7.2, 4.66, jz);
+          g3.add(bowR);
+        });
+
+        // Satin Ribbon Tiebacks + Lightweight Gold & White 4cm Balls on Curtain Body
+        leftCreamZ.forEach(function (cz) {
+          const tie = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.72), goldSatinMat);
+          tie.position.set(-7.32, 2.2, cz);
+          g3.add(tie);
+
+          const b1 = new THREE.Mesh(smallBallGeo, ballGoldMat);
+          b1.position.set(-7.22, 2.02, cz - 0.08);
+          g3.add(b1);
+          const b2 = new THREE.Mesh(smallBallGeo, ballWhiteMat);
+          b2.position.set(-7.22, 1.96, cz + 0.08);
+          g3.add(b2);
+        });
+
+        rightBayZ.forEach(function (bz) {
+          const tie = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 1.22), goldSatinMat);
+          tie.position.set(7.32, 2.2, bz);
+          g3.add(tie);
+
+          const b1 = new THREE.Mesh(smallBallGeo, ballGoldMat);
+          b1.position.set(7.22, 2.02, bz - 0.1);
+          g3.add(b1);
+          const b2 = new THREE.Mesh(smallBallGeo, ballWhiteMat);
+          b2.position.set(7.22, 1.96, bz + 0.1);
+          g3.add(b2);
+        });
+
+        wallConceptGroups[3] = g3;
+        scene.add(g3);
+
+        // -----------------------------------------------------------------------
+        // OPSI 4: BETLEHEM BERSALJU & MADING LITURGI (TIKTOK)
+        // -----------------------------------------------------------------------
+        const g4 = new THREE.Group();
+        const leftStrands4 = [];
+        const rightStrands4 = [];
+        for (let z = -6.8; z <= 7.6; z += 0.58) {
+          const idx = Math.round((z + 6.8) / 0.58);
+          const dropLen = (idx % 3 === 0) ? 1.45 : (idx % 2 === 0 ? 1.05 : 0.78);
+          leftStrands4.push({ x: -7.24, yTop: 5.36, yBot: 5.36 - dropLen, z: z });
+          const nearAC = Math.abs(z - (-2.9)) < 0.85 || Math.abs(z - 2.1) < 0.85;
+          const rStartY = nearAC ? 4.65 : 5.36;
+          rightStrands4.push({ x: 7.24, yTop: rStartY, yBot: rStartY - (nearAC ? 0.65 : dropLen), z: z });
+        }
+        createLedCurtain(g4, leftStrands4, 0xfef08a, 0.11);
+        createLedCurtain(g4, rightStrands4, 0xfef08a, 0.11);
+
+        // Gold Foil Stars hanging along Left & Right Curtain Rails
+        [-4.2, 0.4, 4.8].forEach(function (sz, idx) {
+          const starL = createOrigamiStar3D(0.23, 0xfacc15, 0xf59e0b);
+          starL.rotation.y = Math.PI / 2;
+          starL.position.set(-7.16, idx % 2 === 0 ? 4.1 : 3.6, sz);
+          g4.add(starL);
+          addHangString(g4, -7.16, 5.45, starL.position.y + 0.2, sz);
+
+          const starR = createOrigamiStar3D(0.23, 0xfacc15, 0xf59e0b);
+          starR.rotation.y = -Math.PI / 2;
+          starR.position.set(7.16, idx % 2 === 0 ? 3.95 : 3.55, sz);
+          g4.add(starR);
+          addHangString(g4, 7.16, 4.85, starR.position.y + 0.2, sz);
+        });
+
+        // 4 Aesthetic Christmas Wreaths (Krans Natal Mini ber-pita Emas) along Left & Right Curtain Walls
+        const wreathPineMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.75 });
+        const wreathSnowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+        const wreathGoldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.25, metalness: 0.75 });
+        [
+          { x: -7.24, z: -2.5, ry: Math.PI / 2 },
+          { x: -7.24, z: 3.3, ry: Math.PI / 2 },
+          { x: 7.24, z: -0.4, ry: -Math.PI / 2 },
+          { x: 7.24, z: 4.6, ry: -Math.PI / 2 }
+        ].forEach(function (w) {
+          const wreath = new THREE.Group();
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.085, 8, 18), wreathPineMat);
+          wreath.add(ring);
+
+          // Snow-dusted accents & gold berries around the wreath
+          for (let i = 0; i < 8; i++) {
+            const ang = (i * Math.PI * 2) / 8;
+            const berry = new THREE.Mesh(
+              new THREE.SphereGeometry(0.036, 6, 6),
+              i % 2 === 0 ? wreathGoldMat : wreathSnowMat
+            );
+            berry.position.set(Math.cos(ang) * 0.32, Math.sin(ang) * 0.32, 0.065);
+            wreath.add(berry);
+          }
+
+          // Gold Satin Coquette Bow at top of wreath
+          const wBow = createJumboBow(0xf59e0b);
+          wBow.scale.set(0.8, 0.8, 0.8);
+          wBow.position.set(0, 0.33, 0.06);
+          wreath.add(wBow);
+
+          wreath.position.set(w.x, 2.35, w.z);
+          wreath.rotation.y = w.ry;
+          g4.add(wreath);
+          addHangString(g4, w.x, w.x < 0 ? 5.45 : 4.85, 2.68, w.z);
+        });
+
+        wallConceptGroups[4] = g4;
+        scene.add(g4);
+      }
+
+      function setWallConcept(num) {
+        currentConcept = num;
+        [1, 2, 3, 4].forEach(function (k) {
+          if (mainConceptGroups[k]) {
+            mainConceptGroups[k].visible = (k === num);
+          }
+          if (wallConceptGroups[k]) {
+            wallConceptGroups[k].visible = (k === num);
+          }
+        });
+
+        document.querySelectorAll("#concept-strip button[data-concept]").forEach(function (btn) {
+          btn.classList.toggle("active", Number(btn.getAttribute("data-concept")) === num);
+        });
+        document.querySelectorAll("#drawer-concept-btns button[data-concept]").forEach(function (btn) {
+          btn.classList.toggle("active", Number(btn.getAttribute("data-concept")) === num);
+        });
+
+        renderCatalog();
+      }
+
+      // =========================================================================
+      // 11. HIGHLIGHT RING
+      // =========================================================================
+      function buildHighlightRing() {
+        const ringGeo = new THREE.RingGeometry(0.75, 0.95, 28);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0xfacc15,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0
+        });
+        highlightRing = new THREE.Mesh(ringGeo, ringMat);
+        highlightRing.rotation.x = -Math.PI / 2;
+        scene.add(highlightRing);
+      }
+
+      function triggerHighlight(pos, size) {
+        if (!highlightRing || !pos) return;
+        highlightRing.position.set(pos[0], pos[1], pos[2]);
+        highlightRing.scale.set(size || 1.2, size || 1.2, 1);
+        highlightPulse = 1.0;
+      }
+
+      // =========================================================================
+      // 12. LAYAR LED DINAMIS & PENCAHAYAAN LITURGI 1–4
+      // =========================================================================
+      function drawScreenForLiturgi(stageNum) {
+        const ctx = screenCtx;
+        const w = screenCanvas.width;
+        const h = screenCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        if (stageNum === 1) {
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, "#0c2d5e");
+          grad.addColorStop(0.55, "#1d4ed8");
+          grad.addColorStop(1, "#92400e");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+          drawStars(ctx, w, h, 70, "#fef9c3");
+          drawScreenText(ctx, w, h, "LITURGI 1: PENCIPTAAN", "Allah Pencipta Alam Semesta & Isinya", "#fef08a");
+        } else if (stageNum === 2) {
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, "#050814");
+          grad.addColorStop(0.6, "#0f172a");
+          grad.addColorStop(1, "#1e293b");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+          drawScreenText(ctx, w, h, "LITURGI 2: KEJATUHAN DOSA", "Manusia Membutuhkan Kasih & Keselamatan Allah", "#94a3b8");
+        } else if (stageNum === 3) {
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, "#09132b");
+          grad.addColorStop(0.65, "#1e3a5f");
+          grad.addColorStop(1, "#b45309");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+          drawStars(ctx, w, h, 50, "#fde68a");
+          drawScreenText(ctx, w, h, "LITURGI 3: JANJI KESELAMATAN", "Allah Tetap Mengasihi & Menepati Janji-Nya (Yohanes 3:16)", "#fde68a");
+        } else {
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, "#050d24");
+          grad.addColorStop(0.55, "#0c1d42");
+          grad.addColorStop(1, "#1e293b");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+          drawStars(ctx, w, h, 90, "#fef9c3");
+
+          const sx = w * 0.5;
+          const sy = 110;
+          const glow = ctx.createRadialGradient(sx, sy, 6, sx, sy, 160);
+          glow.addColorStop(0, "rgba(255, 251, 204, 1)");
+          glow.addColorStop(0.3, "rgba(250, 204, 21, 0.65)");
+          glow.addColorStop(1, "rgba(250, 204, 21, 0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.fillStyle = "#fef9c3";
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - 74);
+          ctx.lineTo(sx + 13, sy - 13);
+          ctx.lineTo(sx + 66, sy);
+          ctx.lineTo(sx + 13, sy + 13);
+          ctx.lineTo(sx, sy + 86);
+          ctx.lineTo(sx - 13, sy + 13);
+          ctx.lineTo(sx - 66, sy);
+          ctx.lineTo(sx - 13, sy - 13);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "800 50px sans-serif";
+          ctx.fillText("KASIH KARUNIA ALLAH", w * 0.5, 248);
+
+          ctx.fillStyle = "#facc15";
+          ctx.font = "800 54px sans-serif";
+          ctx.fillText("SUDAH NYATA", w * 0.5, 308);
+
+          ctx.fillStyle = "#fef3c7";
+          ctx.font = "600 26px sans-serif";
+          ctx.fillText("Titus 2:11", w * 0.5, 350);
+
+          ctx.fillStyle = "#452c16";
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          ctx.lineTo(0, 442);
+          ctx.quadraticCurveTo(w * 0.25, 412, w * 0.5, 442);
+          ctx.quadraticCurveTo(w * 0.78, 410, w, 442);
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fill();
+        }
+        screenTexture.needsUpdate = true;
+      }
+
+      function drawStars(ctx, w, h, count, color) {
+        ctx.fillStyle = color;
+        for (let i = 0; i < count; i++) {
+          const x = Math.abs((Math.sin(i * 12.9898) * 43758.5453) % 1) * w;
+          const y = Math.abs((Math.sin(i * 78.233) * 43758.5453) % 1) * (h * 0.72);
+          ctx.beginPath();
+          ctx.arc(x, y, (i % 3) + 1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawScreenText(ctx, w, h, title, subtitle, color) {
+        ctx.textAlign = "center";
+        ctx.fillStyle = color;
+        ctx.font = "800 44px sans-serif";
+        ctx.fillText(title, w * 0.5, 250);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "600 24px sans-serif";
+        ctx.fillText(subtitle, w * 0.5, 300);
+      }
+
+      function applyLiturgi(num) {
+        currentLiturgi = num;
+        drawScreenForLiturgi(num);
+
+        document.querySelectorAll(".liturgi-btn").forEach(function (btn) {
+          btn.classList.toggle("active", Number(btn.getAttribute("data-liturgi")) === num);
+        });
+
+        if (num === 1) {
+          ambientLight.intensity = 0.65;
+          hemiLight.intensity = 0.65;
+          dirLight.intensity = 0.85;
+          stagePointL.color.setHex(0x93c5fd);
+          stagePointR.color.setHex(0x93c5fd);
+          setVisualLights(0x93c5fd, 0xfffbeb, 0xffe4a0, 0.5);
+        } else if (num === 2) {
+          ambientLight.intensity = 0.24;
+          hemiLight.intensity = 0.22;
+          dirLight.intensity = 0.28;
+          stagePointL.color.setHex(0x1d4ed8);
+          stagePointR.color.setHex(0x1d4ed8);
+          setVisualLights(0x1d4ed8, 0x334155, 0x64748b, 0.15);
+        } else if (num === 3) {
+          ambientLight.intensity = 0.44;
+          hemiLight.intensity = 0.45;
+          dirLight.intensity = 0.58;
+          stagePointL.color.setHex(0xf59e0b);
+          stagePointR.color.setHex(0xf59e0b);
+          setVisualLights(0xf59e0b, 0xfde68a, 0xfcd34d, 0.6);
+        } else {
+          ambientLight.intensity = 0.56;
+          hemiLight.intensity = 0.58;
+          dirLight.intensity = 0.78;
+          stagePointL.color.setHex(0xffb74d);
+          stagePointR.color.setHex(0xfbbf24);
+          setVisualLights(0xfbbf24, 0xffe4a0, 0xfff0b3, 0.9);
+        }
+      }
+
+      function setVisualLights(parHex, ceilHex, ledHex, starEmissive) {
+        parLensMaterials.forEach(function (m) { m.color.setHex(parHex); });
+        ceilingLightMats.forEach(function (m) { m.color.setHex(ceilHex); });
+        ledPointMats.forEach(function (m) { m.color.setHex(ledHex); });
+        starEmissiveMats.forEach(function (m) { m.emissiveIntensity = starEmissive; });
+      }
+
+      // =========================================================================
+      // 13. CUSTOM SPHERICAL CAMERA CONTROLS (MOUSE + TOUCH)
+      // =========================================================================
+      function moveCameraTo(posArr, targetArr, immediate) {
+        const tgt = new THREE.Vector3(targetArr[0], targetArr[1], targetArr[2]);
+        const pos = new THREE.Vector3(posArr[0], posArr[1], posArr[2]);
+        const offset = pos.clone().sub(tgt);
+        const sph = new THREE.Spherical().setFromVector3(offset);
+        sph.phi = Math.max(camState.minPhi, Math.min(camState.maxPhi, sph.phi));
+        sph.radius = Math.max(camState.minRadius, Math.min(camState.maxRadius, sph.radius));
+
+        camState.desiredTarget.copy(tgt);
+        camState.desiredSpherical.copy(sph);
+
+        if (immediate) {
+          camState.target.copy(tgt);
+          camState.spherical.copy(sph);
+          updateCameraPosition();
+        }
+      }
+
+      function setCameraPreset(name, immediate) {
+        const p = cameraPresets[name];
+        if (!p) return;
+        moveCameraTo(p.pos, p.target, immediate);
+
+        document.querySelectorAll("#preset-strip button[data-preset]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-preset") === name);
+        });
+      }
+
+      function updateCameraPosition() {
+        const offset = new THREE.Vector3().setFromSpherical(camState.spherical);
+        camera.position.copy(camState.target).add(offset);
+        camera.lookAt(camState.target);
+      }
+
+      function setupCameraControls(dom) {
+        dom.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+        dom.addEventListener("mousedown", function (e) {
+          camState.isDragging = true;
+          camState.dragMode = e.button === 2 ? "pan" : "orbit";
+          camState.prevX = e.clientX;
+          camState.prevY = e.clientY;
+        });
+
+        window.addEventListener("mousemove", function (e) {
+          if (!camState.isDragging) return;
+          const dx = e.clientX - camState.prevX;
+          const dy = e.clientY - camState.prevY;
+          camState.prevX = e.clientX;
+          camState.prevY = e.clientY;
+
+          if (camState.dragMode === "orbit") {
+            camState.desiredSpherical.theta -= dx * 0.0065;
+            camState.desiredSpherical.phi = Math.max(
+              camState.minPhi,
+              Math.min(camState.maxPhi, camState.desiredSpherical.phi - dy * 0.0055)
+            );
+          } else {
+            panCamera(dx, dy);
+          }
+        });
+
+        window.addEventListener("mouseup", function () {
+          camState.isDragging = false;
+        });
+
+        dom.addEventListener("wheel", function (e) {
+          e.preventDefault();
+          const factor = e.deltaY > 0 ? 1.08 : 0.92;
+          camState.desiredSpherical.radius = Math.max(
+            camState.minRadius,
+            Math.min(camState.maxRadius, camState.desiredSpherical.radius * factor)
+          );
+        }, { passive: false });
+
+        dom.addEventListener("touchstart", function (e) {
+          if (e.touches.length === 1) {
+            camState.isDragging = true;
+            camState.dragMode = "orbit";
+            camState.prevX = e.touches[0].clientX;
+            camState.prevY = e.touches[0].clientY;
+          } else if (e.touches.length === 2) {
+            camState.isDragging = false;
+            camState.pinchDist = getTouchDist(e.touches[0], e.touches[1]);
+          }
+        }, { passive: true });
+
+        dom.addEventListener("touchmove", function (e) {
+          if (e.touches.length === 1 && camState.isDragging) {
+            const dx = e.touches[0].clientX - camState.prevX;
+            const dy = e.touches[0].clientY - camState.prevY;
+            camState.prevX = e.touches[0].clientX;
+            camState.prevY = e.touches[0].clientY;
+            camState.desiredSpherical.theta -= dx * 0.0075;
+            camState.desiredSpherical.phi = Math.max(
+              camState.minPhi,
+              Math.min(camState.maxPhi, camState.desiredSpherical.phi - dy * 0.0065)
+            );
+          } else if (e.touches.length === 2) {
+            const dist = getTouchDist(e.touches[0], e.touches[1]);
+            if (camState.pinchDist > 0) {
+              const ratio = camState.pinchDist / dist;
+              camState.desiredSpherical.radius = Math.max(
+                camState.minRadius,
+                Math.min(camState.maxRadius, camState.desiredSpherical.radius * ratio)
+              );
+            }
+            camState.pinchDist = dist;
+          }
+        }, { passive: true });
+
+        dom.addEventListener("touchend", function () {
+          camState.isDragging = false;
+          camState.pinchDist = 0;
+        });
+      }
+
+      function getTouchDist(t1, t2) {
+        const dx = t1.clientX - t2.clientX;
+        const dy = t1.clientY - t2.clientY;
+        return Math.sqrt(dx * dx + dy * dy);
+      }
+
+      function panCamera(dx, dy) {
+        const panSpeed = camState.desiredSpherical.radius * 0.0014;
+        const forward = new THREE.Vector3();
+        camera.getWorldDirection(forward);
+        forward.y = 0;
+        forward.normalize();
+        const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+        camState.desiredTarget.addScaledVector(right, -dx * panSpeed);
+        camState.desiredTarget.y = Math.max(0.5, Math.min(5.2, camState.desiredTarget.y + dy * panSpeed));
+      }
+
+      // =========================================================================
+      // 14. HOTSPOT PINS 3D -> 2D PROJECTION
+      // =========================================================================
+      const hotspotElements = [];
+
+      function createHotspotPins() {
+        const layer = document.getElementById("hotspots-layer");
+        layer.innerHTML = "";
+        hotspotsData.forEach(function (hs) {
+          const pin = document.createElement("button");
+          pin.type = "button";
+          pin.className = "hotspot-pin";
+          pin.innerHTML = hs.id + '<span class="hotspot-tooltip">' + hs.label + "</span>";
+          pin.addEventListener("click", function (e) {
+            e.stopPropagation();
+            selectHotspot(hs.id);
+          });
+          layer.appendChild(pin);
+          hotspotElements.push({
+            id: hs.id,
+            el: pin,
+            vec: new THREE.Vector3(hs.pos[0], hs.pos[1], hs.pos[2])
+          });
+        });
+      }
+
+      function selectHotspot(id) {
+        const hs = hotspotsData.find(function (h) { return h.id === id; });
+        if (!hs) return;
+
+        hotspotElements.forEach(function (he) {
+          he.el.classList.toggle("selected", he.id === id);
+        });
+
+        moveCameraTo(hs.view.pos, hs.view.target, false);
+        triggerHighlight(hs.view.ring, hs.view.ringSize);
+
+        document.getElementById("detail-badge").textContent = "Titik Info #" + hs.id;
+        document.getElementById("detail-title").textContent = hs.label;
+        document.getElementById("detail-desc").textContent = hs.desc;
+        document.getElementById("detail-tip").textContent = "Tips Pasang Aman: " + hs.tip;
+        document.getElementById("hotspot-detail-card").style.display = "block";
+      }
+
+      function updateHotspotsProjection() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const tempV = new THREE.Vector3();
+
+        hotspotElements.forEach(function (he) {
+          if (!pinsVisible) {
+            he.el.style.display = "none";
+            return;
+          }
+          tempV.copy(he.vec).project(camera);
+          if (tempV.z > 1 || tempV.z < -1) {
+            he.el.style.display = "none";
+          } else {
+            he.el.style.display = "flex";
+            he.el.style.left = (tempV.x * 0.5 + 0.5) * w + "px";
+            he.el.style.top = (-tempV.y * 0.5 + 0.5) * h + "px";
+          }
+        });
+      }
+
+      // =========================================================================
+      // 15. RENDER KATALOG & RAB DINAMIS
+      // =========================================================================
+      function buildCatalogCardHTML(item, index) {
+        const subtotal = item.price * item.qty;
+        return (
+          '<div class="catalog-card' + (item.owned ? " owned" : "") + '">' +
+            '<div class="card-top">' +
+              '<div class="card-name">' + (index + 1) + ". " + item.name + "</div>" +
+              '<div class="card-unit-price">' + formatRupiah(item.price) + "</div>" +
+            "</div>" +
+            '<div class="card-desc">' + item.desc + "</div>" +
+            '<div class="card-subtotal-row">' +
+              "<span>Subtotal (" + item.qty + "x)</span>" +
+              '<span class="card-subtotal">' + formatRupiah(subtotal) + "</span>" +
+            "</div>" +
+            '<div class="card-controls">' +
+              '<div class="qty-stepper">' +
+                '<button type="button" class="qty-btn" data-act="dec" data-id="' + item.id + '">&minus;</button>' +
+                '<span class="qty-val">' + item.qty + "</span>" +
+                '<button type="button" class="qty-btn" data-act="inc" data-id="' + item.id + '">+</button>' +
+              "</div>" +
+              '<label class="owned-label">' +
+                '<input type="checkbox" data-act="own" data-id="' + item.id + '" ' + (item.owned ? "checked" : "") + " />" +
+                "<span>Sudah Punya</span>" +
+              "</label>" +
+              '<div class="card-btn-group">' +
+                '<button type="button" class="btn-locate" data-act="locate" data-target="' + item.target + '">Lihat di 3D</button>' +
+                '<a class="btn-shopee" href="' + item.url + '" target="_blank" rel="noopener noreferrer">Shopee ↗</a>' +
+              "</div>" +
+            "</div>" +
+          "</div>"
+        );
+      }
+
+      function renderCatalog() {
+        const listEl = document.getElementById("catalog-list");
+        const activeWall = wallCatalogs[currentConcept];
+        const activeMain = getMainCatalogForConcept(currentConcept);
+
+        let mainTotal = 0;
+        let wallTotal = 0;
+        let html = "";
+
+        // Section 1: Active Wall Concept
+        html += '<div class="section-heading"><span>' + activeWall.title + "</span><span>" + activeWall.items.length + " Item</span></div>";
+        activeWall.items.forEach(function (item, idx) {
+          if (!item.owned) wallTotal += item.price * item.qty;
+          html += buildCatalogCardHTML(item, idx);
+        });
+
+        // Section 2: Main Hall Decorations (Synced with Concept)
+        html += '<div class="section-heading" style="margin-top:6px;"><span>Dekorasi Utama Konsep ' + currentConcept + ' (Panggung, Pilar &amp; Aksi Kasih)</span><span>' + activeMain.length + " Item</span></div>";
+        activeMain.forEach(function (item, idx) {
+          if (!item.owned) mainTotal += item.price * item.qty;
+          html += buildCatalogCardHTML(item, idx);
+        });
+
+        listEl.innerHTML = html;
+
+        document.getElementById("rab-main-count").textContent = activeMain.length;
+        document.getElementById("rab-main").textContent = formatRupiah(mainTotal);
+        document.getElementById("rab-wall-label").textContent = "Subtotal Dinding Konsep " + currentConcept;
+        document.getElementById("rab-wall").textContent = formatRupiah(wallTotal);
+        document.getElementById("rab-total").textContent = formatRupiah(mainTotal + wallTotal);
+      }
+
+      function findCatalogItemById(id) {
+        let found = baseMainItems.find(function (it) { return it.id === id; });
+        if (found) return found;
+        for (let k = 1; k <= 4; k++) {
+          found = mainConceptExtras[k].find(function (it) { return it.id === id; });
+          if (found) return found;
+          found = wallCatalogs[k].items.find(function (it) { return it.id === id; });
+          if (found) return found;
+        }
+        return null;
+      }
+
+      // =========================================================================
+      // 16. UI EVENT LISTENERS
+      // =========================================================================
+      function bindUIEvents() {
+        // Hamburger Menu Drawer Toggle (mutually exclusive with Catalog Drawer)
+        const navMenuDrawer = document.getElementById("nav-menu-drawer");
+        const btnHamburger = document.getElementById("btn-hamburger");
+        const drawer = document.getElementById("catalog-drawer");
+        function closeHamburger() {
+          navMenuDrawer.classList.remove("open");
+          btnHamburger.classList.remove("open");
+          btnHamburger.setAttribute("aria-expanded", "false");
+        }
+        btnHamburger.addEventListener("click", function (e) {
+          e.stopPropagation();
+          const isOpen = navMenuDrawer.classList.toggle("open");
+          btnHamburger.classList.toggle("open", isOpen);
+          btnHamburger.setAttribute("aria-expanded", String(isOpen));
+          if (isOpen) drawer.classList.remove("open");
+        });
+        document.addEventListener("click", function (e) {
+          if (navMenuDrawer.classList.contains("open") && !navMenuDrawer.contains(e.target) && !btnHamburger.contains(e.target)) {
+            closeHamburger();
+          }
+        });
+
+        // Wall Concept Switcher (Header + Drawer)
+        document.getElementById("concept-strip").addEventListener("click", function (e) {
+          const btn = e.target.closest("button[data-concept]");
+          if (!btn) return;
+          setWallConcept(Number(btn.getAttribute("data-concept")));
+          if (window.innerWidth <= 768) closeHamburger();
+        });
+
+        document.getElementById("drawer-concept-btns").addEventListener("click", function (e) {
+          const btn = e.target.closest("button[data-concept]");
+          if (!btn) return;
+          setWallConcept(Number(btn.getAttribute("data-concept")));
+        });
+
+        // Camera Presets
+        document.getElementById("preset-strip").addEventListener("click", function (e) {
+          const btn = e.target.closest("button[data-preset]");
+          if (!btn) return;
+          setCameraPreset(btn.getAttribute("data-preset"), false);
+          if (window.innerWidth <= 768) closeHamburger();
+        });
+
+        // Liturgi 1-4
+        document.getElementById("liturgi-panel").addEventListener("click", function (e) {
+          const btn = e.target.closest("button[data-liturgi]");
+          if (!btn) return;
+          applyLiturgi(Number(btn.getAttribute("data-liturgi")));
+        });
+
+        // Mode Drama (Slide Podium)
+        document.getElementById("btn-drama-mode").addEventListener("click", function () {
+          dramaMode = !dramaMode;
+          podiumTargetX = dramaMode ? 3.5 : 0;
+          const btn = document.getElementById("btn-drama-mode");
+          const dot = document.getElementById("drama-dot");
+          const lbl = document.getElementById("drama-label");
+          btn.classList.toggle("active", dramaMode);
+          dot.style.background = dramaMode ? "#0b1120" : "#94a3b8";
+          lbl.textContent = dramaMode ? "Mode Drama Aktif" : "Mode Drama (Geser Mimbar)";
+        });
+
+        // Pin Info On/Off
+        document.getElementById("btn-toggle-pins").addEventListener("click", function () {
+          pinsVisible = !pinsVisible;
+          const btn = document.getElementById("btn-toggle-pins");
+          const lbl = document.getElementById("pins-label");
+          btn.classList.toggle("active", pinsVisible);
+          lbl.textContent = pinsVisible ? "Pin Info: On" : "Pin Info: Off";
+          if (!pinsVisible) {
+            document.getElementById("hotspot-detail-card").style.display = "none";
+          }
+        });
+
+        // Drawer Open/Close
+        document.getElementById("btn-open-catalog").addEventListener("click", function () {
+          const opening = !drawer.classList.contains("open");
+          drawer.classList.toggle("open");
+          if (opening) closeHamburger();
+        });
+        document.getElementById("btn-close-catalog").addEventListener("click", function () {
+          drawer.classList.remove("open");
+        });
+        document.getElementById("btn-detail-open-catalog").addEventListener("click", function () {
+          drawer.classList.add("open");
+        });
+        document.getElementById("btn-close-detail").addEventListener("click", function () {
+          document.getElementById("hotspot-detail-card").style.display = "none";
+          hotspotElements.forEach(function (he) { he.el.classList.remove("selected"); });
+        });
+
+        // Google Drive Panel Toggle inside Drawer
+        document.getElementById("btn-toggle-drive").addEventListener("click", function () {
+          document.getElementById("drive-panel").classList.toggle("open");
+        });
+
+        // Catalog Item Actions
+        document.getElementById("catalog-list").addEventListener("click", function (e) {
+          const btn = e.target.closest("button[data-act]");
+          if (!btn) return;
+          const act = btn.getAttribute("data-act");
+          if (act === "inc" || act === "dec") {
+            const item = findCatalogItemById(btn.getAttribute("data-id"));
+            if (!item) return;
+            item.qty = Math.max(0, item.qty + (act === "inc" ? 1 : -1));
+            renderCatalog();
+          } else if (act === "locate") {
+            const view = targetViews[btn.getAttribute("data-target")];
+            if (view) {
+              moveCameraTo(view.pos, view.target, false);
+              triggerHighlight(view.ring, view.ringSize);
+              if (window.innerWidth < 768) drawer.classList.remove("open");
+            }
+          }
+        });
+
+        document.getElementById("catalog-list").addEventListener("change", function (e) {
+          const cb = e.target.closest('input[data-act="own"]');
+          if (!cb) return;
+          const item = findCatalogItemById(cb.getAttribute("data-id"));
+          if (!item) return;
+          item.owned = cb.checked;
+          renderCatalog();
+        });
+      }
+
+      // =========================================================================
+      // 17. ANIMATION LOOP & RESIZE
+      // =========================================================================
+      function onWindowResize() {
+        if (!camera || !renderer) return;
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+
+        const damp = 0.085;
+        camState.target.lerp(camState.desiredTarget, damp);
+        camState.spherical.radius += (camState.desiredSpherical.radius - camState.spherical.radius) * damp;
+        camState.spherical.phi += (camState.desiredSpherical.phi - camState.spherical.phi) * damp;
+        camState.spherical.theta += (camState.desiredSpherical.theta - camState.spherical.theta) * damp;
+        updateCameraPosition();
+
+        if (podiumGroup) {
+          podiumGroup.position.x += (podiumTargetX - podiumGroup.position.x) * 0.09;
+        }
+
+        if (highlightRing && highlightPulse > 0) {
+          highlightPulse = Math.max(0, highlightPulse - 0.012);
+          highlightRing.material.opacity = Math.sin(highlightPulse * Math.PI) * 0.85;
+          highlightRing.rotation.z += 0.03;
+        }
+
+        renderer.render(scene, camera);
+        updateHotspotsProjection();
+      }
+
+      // =========================================================================
+      // 18. BOOTSTRAP
+      // =========================================================================
+      window.onload = function () {
+        try {
+          const ok = init3D();
+          if (ok) {
+            bindUIEvents();
+            animate();
+          }
+        } catch (err) {
+          showWebGLError("Terjadi kesalahan saat memuat 3D: " + (err && err.message ? err.message : err));
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

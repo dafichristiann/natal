@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/simulasi_3d_dekorasi_aula_natal_sekolah_minggu.html"
+    }
+  ]
+}
