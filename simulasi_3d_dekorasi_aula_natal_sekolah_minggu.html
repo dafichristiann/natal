@@ -508,12 +508,36 @@
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    #catalog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 39;
+      display: none;
+      background: rgba(2, 6, 23, 0.42);
+    }
+
+    #catalog-backdrop.open {
+      display: block;
+    }
+
     #catalog-drawer.open {
       transform: translateX(0);
     }
 
     #catalog-drawer[aria-hidden="true"] {
       pointer-events: none;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .drawer-header {
@@ -1063,10 +1087,10 @@
     <div class="menu-section">
       <div class="menu-section-title">Konsep Dekorasi Lengkap</div>
       <div class="menu-stack" id="concept-strip">
-        <button class="glass-btn active" data-concept="1" type="button">1. Terang Kemuliaan (Emas &amp; Biru)</button>
-        <button class="glass-btn" data-concept="2" type="button">2. Langit Pengharapan (Biru &amp; Putih)</button>
-        <button class="glass-btn" data-concept="3" type="button">3. Sukacita Klasik (Slinger Tebal)</button>
-        <button class="glass-btn" data-concept="4" type="button">4. Betlehem Bersalju (TikTok)</button>
+        <button class="glass-btn active" data-concept="1" aria-pressed="true" type="button">1. Terang Kemuliaan (Emas &amp; Biru)</button>
+        <button class="glass-btn" data-concept="2" aria-pressed="false" type="button">2. Langit Pengharapan (Biru &amp; Putih)</button>
+        <button class="glass-btn" data-concept="3" aria-pressed="false" type="button">3. Sukacita Klasik (Slinger Tebal)</button>
+        <button class="glass-btn" data-concept="4" aria-pressed="false" type="button">4. Betlehem Bersalju (TikTok)</button>
       </div>
     </div>
 
@@ -1124,10 +1148,11 @@
   </nav>
 
   <!-- Right Drawer: Katalog & RAB + Google Drive -->
-  <aside id="catalog-drawer" class="glass-panel" role="dialog" aria-modal="true" aria-hidden="true" inert aria-label="Katalog & RAB">
+  <div id="catalog-backdrop" aria-hidden="true"></div>
+  <aside id="catalog-drawer" class="glass-panel" role="dialog" aria-modal="true" aria-hidden="true" inert aria-labelledby="catalog-title">
     <div class="drawer-header">
       <div>
-        <div class="drawer-title">Katalog Hiasan &amp; RAB Marketplace</div>
+        <h2 id="catalog-title" class="drawer-title">Katalog Hiasan &amp; RAB Marketplace</h2>
         <div class="drawer-subtitle">100% Hiasan, Ornamen &amp; Lampu • Khusus Gorden Asli Aula</div>
       </div>
       <button id="btn-close-catalog" class="close-icon-btn" type="button" aria-label="Tutup">&times;</button>
@@ -1135,7 +1160,7 @@
 
     <div class="drawer-body">
       <!-- Prominent Google Drive Button -->
-      <button id="btn-toggle-drive" class="drive-trigger-btn" type="button">
+      <button id="btn-toggle-drive" class="drive-trigger-btn" type="button" aria-expanded="true">
         <div class="drive-left">
           <svg width="24" height="24" viewBox="0 0 87.3 78" aria-hidden="true">
             <path d="M6.6 66.85l3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8H0c0 1.55.4 3.1 1.2 4.5l5.4 9.35z" fill="#0066da"/>
@@ -1209,10 +1234,10 @@
       <div class="drawer-concept-box">
         <div class="drawer-concept-title">Pilih Konsep Dekorasi Lengkap (Utama + Dinding):</div>
         <div class="drawer-concept-btns" id="drawer-concept-btns">
-          <button class="drawer-concept-btn active" data-concept="1" type="button">1. Terang Kemuliaan</button>
-          <button class="drawer-concept-btn" data-concept="2" type="button">2. Langit Pengharapan</button>
-          <button class="drawer-concept-btn" data-concept="3" type="button">3. Sukacita Klasik</button>
-          <button class="drawer-concept-btn" data-concept="4" type="button">4. Betlehem Bersalju</button>
+          <button class="drawer-concept-btn active" data-concept="1" aria-pressed="true" type="button">1. Terang Kemuliaan</button>
+          <button class="drawer-concept-btn" data-concept="2" aria-pressed="false" type="button">2. Langit Pengharapan</button>
+          <button class="drawer-concept-btn" data-concept="3" aria-pressed="false" type="button">3. Sukacita Klasik</button>
+          <button class="drawer-concept-btn" data-concept="4" aria-pressed="false" type="button">4. Betlehem Bersalju</button>
         </div>
       </div>
 
@@ -1236,6 +1261,8 @@
       </div>
     </div>
   </aside>
+
+  <div id="ui-status" role="status" aria-live="polite" class="sr-only"></div>
 
   <script>
     (function () {
@@ -1305,56 +1332,6 @@
           target: "actionCorner",
           url: "https://shopee.co.id/KARTU-UCAPAN-NATAL-CHRISTMAS-CARD-KARTU-UCAPAN-CHRISTMAS-ART-CARTON-260GSM-KARTU-HAMPERS-KUE-i.408363540.8748714239"
         },
-        {
-          id: "m12",
-          name: "Banner \"MERRY CHRISTMAS\" Plaid Merah-Hijau (2 Baris)",
-          desc: "Banner gantung 2 baris (MERRY / CHRISTMAS) • Di atas layar LED panggung & Pojok Aksi Kasih.",
-          price: 7879,
-          qty: 2,
-          owned: false,
-          target: "m12",
-          url: "https://shopee.co.id/search?keyword=Christmas+Decoration+Banner+Merry+Christmas+Plaid"
-        },
-        {
-          id: "m13",
-          name: "Bendera Segitiga Natal Merah-Hijau 5 Meter (Bunting)",
-          desc: "3 untai bunting 5m • Digantung melintang di langit-langit aula untuk suasana meriah.",
-          price: 11530,
-          qty: 3,
-          owned: false,
-          target: "m13",
-          url: "https://shopee.co.id/search?keyword=Merry+Christmas+Triangle+Flag+Bunting+5+Meters"
-        },
-        {
-          id: "m14",
-          name: "DIY Christmas Wreath Snow-Green 30cm + LED 3m + Aksesoris",
-          desc: "4 pcs wreath salju (pita merah, bola, lonceng & kado mini) • Terpasang di sisi depan & belakang 2 pilar putih.",
-          price: 55192,
-          qty: 4,
-          owned: false,
-          target: "m14",
-          url: "https://shopee.co.id/search?keyword=DIY+Christmas+Wreath+Greendaun+Slinger+LED+30cm"
-        },
-        {
-          id: "m15",
-          name: "Bintang Slinger Natal Berongga (Hijau & Snow Green)",
-          desc: "2 pcs bintang slinger kawat • Mengapit sayap kiri & kanan atas panggung.",
-          price: 5755,
-          qty: 2,
-          owned: false,
-          target: "m15",
-          url: "https://shopee.co.id/search?keyword=Slinger+Natal+Snow+Green+Bintang"
-        },
-        {
-          id: "m16",
-          name: "Slinger Pinus Natal Snow-Green / CEM Green / Bintang Emas (2m)",
-          desc: "6 pcs slinger daun pinus salju • Bingkai tepi luar sayap panggung & depan meja Pojok Aksi Kasih.",
-          price: 6599,
-          qty: 6,
-          owned: false,
-          target: "m16",
-          url: "https://shopee.co.id/search?keyword=Slinger+Natal+Snow+Green+9cm+Pitsaparty"
-        }
       ];
 
       const mainConceptExtras = {
@@ -1452,6 +1429,56 @@
             owned: false,
             target: "stable",
             url: "https://shopee.co.id/search?keyword=Slinger+Natal+Tebal+2+Meter+Rumbai"
+          },
+          {
+            id: "m12",
+            name: "Banner \"MERRY CHRISTMAS\" Plaid Merah-Hijau (2 Baris)",
+            desc: "Banner gantung klasik 2 baris • Di atas layar LED panggung & Pojok Aksi Kasih.",
+            price: 7879,
+            qty: 2,
+            owned: false,
+            target: "m12",
+            url: "https://shopee.co.id/search?keyword=Christmas+Decoration+Banner+Merry+Christmas+Plaid"
+          },
+          {
+            id: "m13",
+            name: "Bendera Segitiga Natal Merah-Hijau 5 Meter (Bunting)",
+            desc: "3 untai bunting klasik 5m • Digantung melintang di langit-langit aula.",
+            price: 11530,
+            qty: 3,
+            owned: false,
+            target: "m13",
+            url: "https://shopee.co.id/search?keyword=Merry+Christmas+Triangle+Flag+Bunting+5+Meters"
+          },
+          {
+            id: "m14",
+            name: "DIY Christmas Wreath Snow-Green 30cm + LED 3m + Aksesoris",
+            desc: "4 wreath klasik • Terpasang di sisi depan & belakang 2 pilar putih.",
+            price: 55192,
+            qty: 4,
+            owned: false,
+            target: "m14",
+            url: "https://shopee.co.id/search?keyword=DIY+Christmas+Wreath+Greendaun+Slinger+LED+30cm"
+          },
+          {
+            id: "m15",
+            name: "Bintang Slinger Natal Berongga Hijau",
+            desc: "2 bintang slinger kawat • Mengapit sayap kiri & kanan atas panggung.",
+            price: 5755,
+            qty: 2,
+            owned: false,
+            target: "m15",
+            url: "https://shopee.co.id/search?keyword=Slinger+Natal+Snow+Green+Bintang"
+          },
+          {
+            id: "m16",
+            name: "Slinger Pinus Natal CEM Green (2m)",
+            desc: "6 slinger daun pinus • Bingkai tepi luar panggung & depan meja Pojok Aksi Kasih.",
+            price: 6599,
+            qty: 6,
+            owned: false,
+            target: "m16",
+            url: "https://shopee.co.id/search?keyword=Slinger+Natal+Snow+Green+9cm+Pitsaparty"
           }
         ],
         4: [
@@ -1504,7 +1531,7 @@
 
       const wallCatalogs = {
         1: {
-          title: "Konsep 1 — Terang Kemuliaan (Total Rp 171.600)",
+           title: "Konsep 1 — Terang Kemuliaan",
           items: [
             {
               id: "w1_1",
@@ -1549,7 +1576,7 @@
           ]
         },
         2: {
-          title: "Konsep 2 — Langit Pengharapan (Total Rp 178.000)",
+           title: "Konsep 2 — Langit Pengharapan",
           items: [
             {
               id: "w2_1",
@@ -1594,7 +1621,7 @@
           ]
         },
         3: {
-          title: "Konsep 3 — Sukacita Klasik (Total Rp 96.400)",
+           title: "Konsep 3 — Sukacita Klasik",
           items: [
             {
               id: "w3_1",
@@ -1639,7 +1666,7 @@
           ]
         },
         4: {
-          title: "Konsep 4 — Betlehem Bersalju TikTok (Total Rp 139.800)",
+           title: "Konsep 4 — Betlehem Bersalju TikTok",
           items: [
             {
               id: "w4_1",
@@ -1822,6 +1849,13 @@
       let pinsVisible = true;
       let podiumTargetX = 0;
       let highlightPulse = 0;
+      const conceptNames = {
+        1: "Terang Kemuliaan",
+        2: "Langit Pengharapan",
+        3: "Sukacita Klasik",
+        4: "Betlehem Bersalju TikTok"
+      };
+      const hotspotProjectionVector = new THREE.Vector3();
 
       const camState = {
         target: new THREE.Vector3(0, 2.2, -5.2),
@@ -1869,9 +1903,8 @@
         const isMobile = window.matchMedia("(max-width: 768px)").matches;
         renderer = new THREE.WebGLRenderer({ antialias: !(isMobile && (window.devicePixelRatio || 1) > 1), powerPreference: "high-performance" });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 1.75));
+        renderer.shadowMap.enabled = false;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.08;
         container.appendChild(renderer.domElement);
@@ -1886,15 +1919,15 @@
         scene.traverse(function (obj) {
           if (obj.isMesh) {
             obj.castShadow = obj.userData.importantShadow === true;
-            obj.receiveShadow = true;
+             obj.receiveShadow = false;
           }
         });
         buildHighlightRing();
         setupCameraControls(renderer.domElement);
         createHotspotPins();
 
-        setWallConcept(1);
         applyLiturgi(4);
+        setWallConcept(1);
 
         window.addEventListener("resize", onWindowResize);
         return true;
@@ -2278,6 +2311,7 @@
           gold: { main: 0xfacc15, accent: 0xfef08a, cutout: 0xffffff },
           blue: { main: 0x1d4ed8, accent: 0x60a5fa, cutout: 0xf8fafc },
           silver: { main: 0xe2e8f0, accent: 0xffffff, cutout: 0xffffff },
+          red: { main: 0xb91c1c, accent: 0xfca5a5, cutout: 0xfef2f2 },
           green: { main: 0x16a34a, accent: 0x4ade80, cutout: 0xffffff },
           snow_green: { main: 0x064e3b, accent: 0xf8fafc, cutout: 0xffffff },
           cem_green: { main: 0x15803d, accent: 0xf0fdf4, cutout: 0xffffff },
@@ -2345,7 +2379,7 @@
         const stripGeo = new THREE.BoxGeometry(0.026, 0.22, 0.005);
         const dropGeo = new THREE.BoxGeometry(0.02, 0.16, 0.004);
         const cutoutGeo = new THREE.CircleGeometry(0.04, 6);
-        const count = Math.max(tuftCount || 24, Math.round(len * 15));
+         const count = Math.max(tuftCount || 24, Math.round(len * 9));
 
         for (let i = 0; i <= count; i++) {
           const t = i / count;
@@ -2359,14 +2393,14 @@
           }
 
           // Extra soft gravity-drooping tassel fringes hanging slightly below the curve
-          if (!isVertical && i % 2 === 0) {
+           if (!isVertical && i % 3 === 0) {
             const drop = new THREE.Mesh(dropGeo, i % 4 === 0 ? accentMat : mainMat);
             drop.position.set(p.x, p.y - 0.075, p.z);
             drop.rotation.set(0.15 * Math.sin(i), i * 0.7, 0.18 * Math.cos(i));
             parent.add(drop);
           }
 
-          if (i % 2 === 0) {
+           if (i % 3 === 0) {
             const cutout = new THREE.Mesh(cutoutGeo, cutoutMat);
             const ang = i * 1.7;
             cutout.position.set(
@@ -2382,29 +2416,31 @@
 
       function createJumboBow(colorHex) {
         const g = new THREE.Group();
-        const mat = new THREE.MeshStandardMaterial({
-          color: colorHex || 0xf59e0b,
-          emissive: colorHex ? 0x0f172a : 0x78350f,
-          emissiveIntensity: 0.25,
-          roughness: 0.3,
-          metalness: 0.6
-        });
+         const mat = new THREE.MeshPhysicalMaterial({
+           color: colorHex || 0xf59e0b,
+           roughness: 0.4,
+           metalness: 0.04,
+           clearcoat: 0.3,
+           clearcoatRoughness: 0.2
+         });
 
-        const loopGeo = new THREE.TorusGeometry(0.14, 0.045, 7, 14);
-        const leftLoop = new THREE.Mesh(loopGeo, mat);
-        leftLoop.position.set(-0.13, 0.03, 0);
-        leftLoop.scale.set(1.2, 0.85, 0.6);
+         const loopGeo = new THREE.SphereGeometry(0.14, 10, 6);
+         const leftLoop = new THREE.Mesh(loopGeo, mat);
+         leftLoop.position.set(-0.13, 0.04, 0);
+         leftLoop.scale.set(1.45, 0.82, 0.3);
+         leftLoop.rotation.z = -0.22;
         g.add(leftLoop);
 
         const rightLoop = new THREE.Mesh(loopGeo, mat);
-        rightLoop.position.set(0.13, 0.03, 0);
-        rightLoop.scale.set(1.2, 0.85, 0.6);
+         rightLoop.position.set(0.13, 0.04, 0);
+         rightLoop.scale.set(1.45, 0.82, 0.3);
+         rightLoop.rotation.z = 0.22;
         g.add(rightLoop);
 
         const knot = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), mat);
         g.add(knot);
 
-        const tailGeo = new THREE.BoxGeometry(0.07, 0.28, 0.02);
+         const tailGeo = new THREE.BoxGeometry(0.09, 0.3, 0.025);
         const tailL = new THREE.Mesh(tailGeo, mat);
         tailL.position.set(-0.08, -0.16, 0);
         tailL.rotation.z = -0.22;
@@ -2447,8 +2483,8 @@
 
       function createPoinsettia() {
         const g = new THREE.Group();
-        const petalWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
-        const petalGoldMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xd97706, emissiveIntensity: 0.22, roughness: 0.28, metalness: 0.55 });
+         const petalWhiteMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.48 });
+         const petalGoldMat = new THREE.MeshStandardMaterial({ color: 0xfca5a5, roughness: 0.42 });
         const goldCenter = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.4, metalness: 0.75 });
         const petalGeo = new THREE.ConeGeometry(0.075, 0.22, 5);
         const leafMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.7 });
@@ -2863,7 +2899,7 @@
             createFluffySlinger(mg, [-4.35, 5.42, -9.5], [0, 5.42, -9.5], "gold", 30, 2, 0.24);
             createFluffySlinger(mg, [0, 5.42, -9.5], [4.35, 5.42, -9.5], "gold", 30, 2, 0.24);
             createFluffySlinger(mg, [-4.35, 5.26, -9.47], [0, 5.26, -9.47], "blue", 26, 2, 0.18);
-            createFluffySlinger(mg, [0, 5.26, -9.47], [4.35, 5.26, -9.47], "blue", 26, 2, 0.18);
+             createFluffySlinger(mg, [0, 5.26, -9.47], [4.35, 5.26, -9.47], "red", 26, 2, 0.18);
 
             [-4.3, 4.3].forEach(function (cx) {
               const cBow = createJumboBow(0xf59e0b);
@@ -2878,9 +2914,9 @@
             // 2) Multi-tiered cascading slinger swags + glowing LED strands on Left & Right Stage Bays
             [-5.6, 5.6].forEach(function (sideX) {
               createFluffySlinger(mg, [sideX - 1.05, 5.32, -9.46], [sideX + 1.05, 5.32, -9.46], "gold", 18, 2, 0.26);
-              createFluffySlinger(mg, [sideX - 1.05, 4.15, -9.45], [sideX + 1.05, 4.15, -9.45], "blue", 18, 2, 0.26);
-              createFluffySlinger(mg, [sideX - 1.05, 2.95, -9.44], [sideX + 1.05, 2.95, -9.44], "silver", 18, 2, 0.26);
-              createFluffySlinger(mg, [sideX - 1.05, 5.32, -9.44], [sideX - 1.05, 1.35, -9.44], "blue", 24, 3, 0.08);
+               createFluffySlinger(mg, [sideX - 1.05, 4.15, -9.45], [sideX + 1.05, 4.15, -9.45], "green", 18, 2, 0.26);
+               createFluffySlinger(mg, [sideX - 1.05, 2.95, -9.44], [sideX + 1.05, 2.95, -9.44], "red", 18, 2, 0.26);
+               createFluffySlinger(mg, [sideX - 1.05, 5.32, -9.44], [sideX - 1.05, 1.35, -9.44], "green", 24, 3, 0.08);
               createFluffySlinger(mg, [sideX + 1.05, 5.32, -9.44], [sideX + 1.05, 1.35, -9.44], "gold", 24, 3, 0.08);
 
               const bayStrands = [];
@@ -2994,7 +3030,7 @@
             // White Mini PVC Picket Fence with Pointed Tips & Dual Rails (matches Shopee photo)
             const fenceMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
             const tipGeo = new THREE.ConeGeometry(0.052, 0.09, 4);
-            [-2.4, 2.4].forEach(function (fx) {
+             [-2.4, 2.4].forEach(function (fx) {
               [0.18, 0.42].forEach(function (ry) {
                 const rail = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.04, 0.025), fenceMat);
                 rail.position.set(fx, ry, 8.14);
@@ -3008,56 +3044,64 @@
                 tip.rotation.y = Math.PI / 4;
                 tip.position.set(fx + p, 0.56, 8.15);
                 mg.add(tip);
-              }
+               }
+             });
+
+             // Simple Bethlehem facade around the shared manger: timber posts, gable roof, and star.
+             const stableWood = new THREE.MeshStandardMaterial({ color: 0x7c4a2d, roughness: 0.88 });
+             const stableRoof = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72 });
+             [-2.58, -1.42].forEach(function (sx) {
+               const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.65, 0.12), stableWood);
+               post.position.set(sx, 1.68, -8.04);
+               mg.add(post);
+             });
+             const roof = new THREE.Mesh(new THREE.ConeGeometry(0.86, 1.7, 3), stableRoof);
+             roof.rotation.y = Math.PI / 2;
+             roof.scale.set(1, 0.7, 0.65);
+             roof.position.set(-2.0, 2.72, -8.04);
+             mg.add(roof);
+             const bethlehemStar = createStar3D(0.28, 0xfef08a, 0xfacc15);
+             bethlehemStar.position.set(-2.0, 3.52, -8.0);
+             mg.add(bethlehemStar);
+           }
+
+          // Classic Christmas-only treatment: pine rails, wreaths, banners, bunting, and stars.
+          if (cNum === 3) {
+            createFluffySlinger(mg, [-2.75, 0.78, 7.10], [2.75, 0.78, 7.10], "gold", 28, 5, 0.14);
+            createFluffySlinger(mg, [-2.75, 0.65, 7.12], [2.75, 0.65, 7.12], "cem_green", 26, 5, 0.16);
+            [-6.75, 6.75].forEach(function (sx) {
+              createFluffySlinger(mg, [sx, 5.25, -9.42], [sx, 1.35, -9.42], "cem_green", 18, 3, 0.08);
+            });
+            [-3.5, 3.5].forEach(function (px) {
+              const wFront = createShopeeChristmasWreath(0.32);
+              wFront.position.set(px, 2.15, 3.59);
+              mg.add(wFront);
+              const wBack = createShopeeChristmasWreath(0.30);
+              wBack.rotation.y = Math.PI;
+              wBack.position.set(px, 2.15, 2.81);
+              mg.add(wBack);
+            });
+            const stageBanner = createShopeeBannerMerryChristmas(0.88);
+            stageBanner.position.set(0, 5.74, -9.44);
+            mg.add(stageBanner);
+            const cornerBanner = createShopeeBannerMerryChristmas(0.68);
+            cornerBanner.position.set(0, 2.26, 7.55);
+            mg.add(cornerBanner);
+            [-3.8, 0.8, 5.2].forEach(function (bz) {
+              createShopeeTriangleBunting(mg, [-6.8, 5.38, bz], [6.8, 5.38, bz], 0.44, 20);
+            });
+            [-1, 1].forEach(function (dir) {
+              const star = createShopeeSlingerStar(0.46, false);
+              star.position.set(dir * 5.6, 4.75, -9.35);
+              mg.add(star);
             });
           }
 
-          // Concept-themed Metallic + Shopee Pine Slingers on Outer Stage Bays & Front of Pojok Aksi Kasih Table
-          const slingerTheme = cNum === 2 ? "silver" : (cNum === 4 ? "blue" : "gold");
-          const shopeePineTheme = cNum === 1 ? "snow_gold_star" : (cNum === 2 || cNum === 4 ? "snow_green" : "cem_green");
-          createFluffySlinger(mg, [-2.75, 0.78, 7.10], [2.75, 0.78, 7.10], slingerTheme, 36, 5, 0.14);
-          createFluffySlinger(mg, [-2.75, 0.65, 7.12], [2.75, 0.65, 7.12], shopeePineTheme, 34, 5, 0.16);
-
-          // Shopee Outer Stage Pine Slingers framing Stage Side Bays (Images 1, 2, 7)
-          [-6.75, 6.75].forEach(function (sx) {
-            createFluffySlinger(mg, [sx, 5.25, -9.42], [sx, 1.35, -9.42], shopeePineTheme, 22, 3, 0.08);
-          });
-
-          // Shopee Christmas Wreaths on the 2 White Hall Pillars (Image 6) — all 4 designs
-          [-3.5, 3.5].forEach(function (px) {
-            const wFront = createShopeeChristmasWreath(0.32);
-            wFront.position.set(px, 2.15, 3.59);
-            mg.add(wFront);
-            const wBack = createShopeeChristmasWreath(0.30);
-            wBack.rotation.y = Math.PI;
-            wBack.position.set(px, 2.15, 2.81);
-            mg.add(wBack);
-          });
-
-          // Shopee "MERRY CHRISTMAS" Plaid Banner above LED Screen & Pojok Aksi Kasih (Image 4)
-          const stageBanner = createShopeeBannerMerryChristmas(0.88);
-          stageBanner.position.set(0, 5.74, -9.44);
-          mg.add(stageBanner);
-
-          const cornerBanner = createShopeeBannerMerryChristmas(0.68);
-          cornerBanner.position.set(0, 2.26, 7.55);
-          mg.add(cornerBanner);
-
-          // Shopee Triangle Flag Bunting Overhead Swags across the Hall (Image 5)
-          [-3.8, 0.8, 5.2].forEach(function (bz) {
-            createShopeeTriangleBunting(mg, [-6.8, 5.38, bz], [6.8, 5.38, bz], 0.44, 20);
-          });
-
-          // Shopee Slinger Stars flanking Stage Bays (Image 3)
-          const starL = createShopeeSlingerStar(0.46, cNum === 2 || cNum === 4);
-          starL.position.set(-5.6, cNum === 3 ? 4.75 : 4.55, -9.35);
-          mg.add(starL);
-          const starR = createShopeeSlingerStar(0.46, cNum === 1 || cNum === 3);
-          starR.position.set(5.6, cNum === 3 ? 4.75 : 4.55, -9.35);
-          mg.add(starR);
-
           // Stage-Front Decoration for Concept 1 (Gold & Navy Swags + Warm LEDs) & Concept 2 (Silver Swags + Hanging Snowflakes + Warm LEDs)
           if (cNum === 1) {
+            const gloryStar = createStar3D(0.48, 0xfef08a, 0xfacc15);
+            gloryStar.position.set(0, 5.8, -9.38);
+            mg.add(gloryStar);
             const c1Spans = [
               { a: [-7.0, 0.72, -5.92], b: [-4.2, 0.72, -5.92], theme: "gold" },
               { a: [-4.2, 0.72, -5.92], b: [-1.5, 0.72, -5.92], theme: "blue" },
@@ -3076,6 +3120,13 @@
             });
             createLedPoints(c1LedPts, 0xfef08a, 0.085);
           } else if (cNum === 2) {
+            const hopeHalo = new THREE.Mesh(
+              new THREE.TorusGeometry(0.58, 0.055, 8, 32),
+              new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x93c5fd, emissiveIntensity: 0.5, roughness: 0.28, metalness: 0.2 })
+            );
+            hopeHalo.position.set(0, 5.72, -9.38);
+            hopeHalo.rotation.x = Math.PI / 2;
+            mg.add(hopeHalo);
             const c2Spans = [
               { a: [-7.0, 0.72, -5.92], b: [-4.2, 0.72, -5.92] },
               { a: [-4.2, 0.72, -5.92], b: [-1.5, 0.72, -5.92] },
@@ -3428,7 +3479,7 @@
         const rightBayZ = [-5.4, -0.4, 4.6];
         const stringMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 });
         const navyTieMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.5, metalness: 0.2 });
-        const goldSatinMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.35, metalness: 0.55 });
+         const goldSatinMat = new THREE.MeshPhysicalMaterial({ color: 0xeab308, roughness: 0.42, metalness: 0.04, clearcoat: 0.28, clearcoatRoughness: 0.22 });
 
         function addHangString(parent, x, yTop, yBot, z) {
           const pts = [new THREE.Vector3(x, yTop, z), new THREE.Vector3(x, yBot, z)];
@@ -3801,21 +3852,66 @@
         currentConcept = num;
         [1, 2, 3, 4].forEach(function (k) {
           if (mainConceptGroups[k]) {
-            mainConceptGroups[k].visible = (k === num);
+            const active = k === num;
+            mainConceptGroups[k].visible = active;
+            if (active && mainConceptGroups[k].parent !== scene) scene.add(mainConceptGroups[k]);
+            if (!active && mainConceptGroups[k].parent === scene) scene.remove(mainConceptGroups[k]);
           }
           if (wallConceptGroups[k]) {
-            wallConceptGroups[k].visible = (k === num);
+            const active = k === num;
+            wallConceptGroups[k].visible = active;
+            if (active && wallConceptGroups[k].parent !== scene) scene.add(wallConceptGroups[k]);
+            if (!active && wallConceptGroups[k].parent === scene) scene.remove(wallConceptGroups[k]);
           }
         });
 
         document.querySelectorAll("#concept-strip button[data-concept]").forEach(function (btn) {
-          btn.classList.toggle("active", Number(btn.getAttribute("data-concept")) === num);
+          const active = Number(btn.getAttribute("data-concept")) === num;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", String(active));
         });
         document.querySelectorAll("#drawer-concept-btns button[data-concept]").forEach(function (btn) {
-          btn.classList.toggle("active", Number(btn.getAttribute("data-concept")) === num);
+          const active = Number(btn.getAttribute("data-concept")) === num;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", String(active));
         });
 
+        applyConceptLighting(num);
         renderCatalog();
+        document.getElementById("ui-status").textContent = "Konsep " + num + ", " + conceptNames[num] + ", aktif. Katalog dan total RAB diperbarui.";
+      }
+
+      function applyConceptLighting(num) {
+        if (!ambientLight || !hemiLight || !dirLight || !stagePointL || !stagePointR) return;
+        if (num === 1) {
+          ambientLight.intensity = 0.58;
+          hemiLight.intensity = 0.62;
+          dirLight.intensity = 0.78;
+          stagePointL.color.setHex(0xfacc15);
+          stagePointR.color.setHex(0xfef3c7);
+          setVisualLights(0xfacc15, 0xfffbeb, 0xffe49e, 0.7);
+        } else if (num === 2) {
+          ambientLight.intensity = 0.42;
+          hemiLight.intensity = 0.5;
+          dirLight.intensity = 0.62;
+          stagePointL.color.setHex(0x60a5fa);
+          stagePointR.color.setHex(0xe0f2fe);
+          setVisualLights(0x93c5fd, 0xe0f2fe, 0xdbeafe, 0.55);
+        } else if (num === 3) {
+          ambientLight.intensity = 0.5;
+          hemiLight.intensity = 0.5;
+          dirLight.intensity = 0.7;
+          stagePointL.color.setHex(0xdc2626);
+          stagePointR.color.setHex(0xfacc15);
+          setVisualLights(0xf59e0b, 0xfde68a, 0xffd166, 0.65);
+        } else {
+          ambientLight.intensity = 0.58;
+          hemiLight.intensity = 0.68;
+          dirLight.intensity = 0.74;
+          stagePointL.color.setHex(0x93c5fd);
+          stagePointR.color.setHex(0xfef3c7);
+          setVisualLights(0xfde68a, 0xf8fafc, 0xe0f2fe, 0.6);
+        }
       }
 
       // =========================================================================
@@ -4205,20 +4301,19 @@
       function updateHotspotsProjection() {
         const w = window.innerWidth;
         const h = window.innerHeight;
-        const tempV = new THREE.Vector3();
 
         hotspotElements.forEach(function (he) {
           if (!pinsVisible) {
             he.el.style.display = "none";
             return;
           }
-          tempV.copy(he.vec).project(camera);
-          if (tempV.z > 1 || tempV.z < -1 || tempV.x < -1.08 || tempV.x > 1.08 || tempV.y < -1.08 || tempV.y > 1.08) {
+          hotspotProjectionVector.copy(he.vec).project(camera);
+          if (hotspotProjectionVector.z > 1 || hotspotProjectionVector.z < -1 || hotspotProjectionVector.x < -1.08 || hotspotProjectionVector.x > 1.08 || hotspotProjectionVector.y < -1.08 || hotspotProjectionVector.y > 1.08) {
             he.el.style.display = "none";
           } else {
             he.el.style.display = "flex";
-            he.el.style.left = (tempV.x * 0.5 + 0.5) * w + "px";
-            he.el.style.top = (-tempV.y * 0.5 + 0.5) * h + "px";
+            he.el.style.left = (hotspotProjectionVector.x * 0.5 + 0.5) * w + "px";
+            he.el.style.top = (-hotspotProjectionVector.y * 0.5 + 0.5) * h + "px";
           }
         });
       }
@@ -4241,17 +4336,17 @@
             "</div>" +
             '<div class="card-controls">' +
               '<div class="qty-stepper">' +
-                '<button type="button" class="qty-btn" data-act="dec" data-id="' + item.id + '">&minus;</button>' +
-                '<span class="qty-val">' + item.qty + "</span>" +
-                '<button type="button" class="qty-btn" data-act="inc" data-id="' + item.id + '">+</button>' +
+                '<button type="button" class="qty-btn" aria-label="Kurangi jumlah ' + item.name + '" data-act="dec" data-id="' + item.id + '">&minus;</button>' +
+                '<span class="qty-val" aria-label="Jumlah ' + item.name + '">' + item.qty + "</span>" +
+                '<button type="button" class="qty-btn" aria-label="Tambah jumlah ' + item.name + '" data-act="inc" data-id="' + item.id + '">+</button>' +
               "</div>" +
               '<label class="owned-label">' +
                 '<input type="checkbox" data-act="own" data-id="' + item.id + '" ' + (item.owned ? "checked" : "") + " />" +
                 "<span>Sudah Punya</span>" +
               "</label>" +
               '<div class="card-btn-group">' +
-                '<button type="button" class="btn-locate" data-act="locate" data-id="' + item.id + '" data-target="' + item.target + '">Lihat di 3D</button>' +
-                '<a class="btn-shopee" href="' + item.url + '" target="_blank" rel="noopener noreferrer">Shopee ↗</a>' +
+                '<button type="button" class="btn-locate" aria-label="Lihat ' + item.name + ' di 3D" data-act="locate" data-id="' + item.id + '" data-target="' + item.target + '">Lihat di 3D</button>' +
+                '<a class="btn-shopee" aria-label="Buka ' + item.name + ' di Shopee pada tab baru" href="' + item.url + '" target="_blank" rel="noopener noreferrer">Shopee ↗</a>' +
               "</div>" +
             "</div>" +
           "</div>"
@@ -4307,24 +4402,29 @@
       // =========================================================================
       function bindUIEvents() {
         // Hamburger Menu Drawer Toggle (mutually exclusive with Catalog Drawer)
-        const navMenuDrawer = document.getElementById("nav-menu-drawer");
-        const btnHamburger = document.getElementById("btn-hamburger");
-        const drawer = document.getElementById("catalog-drawer");
-        function setCatalogOpen(open) {
-          drawer.classList.toggle("open", open);
-          drawer.setAttribute("aria-hidden", String(!open));
+         const navMenuDrawer = document.getElementById("nav-menu-drawer");
+         const btnHamburger = document.getElementById("btn-hamburger");
+         const drawer = document.getElementById("catalog-drawer");
+         let catalogOpener = document.getElementById("btn-open-catalog");
+         function setCatalogOpen(open) {
+           const backdrop = document.getElementById("catalog-backdrop");
+           drawer.classList.toggle("open", open);
+           backdrop.classList.toggle("open", open);
+           drawer.setAttribute("aria-hidden", String(!open));
           if (open) {
             drawer.removeAttribute("inert");
           } else {
             drawer.setAttribute("inert", "");
           }
-          document.getElementById("btn-open-catalog").setAttribute("aria-expanded", String(open));
+           document.getElementById("btn-open-catalog").setAttribute("aria-expanded", String(open));
+           document.getElementById("btn-detail-open-catalog").setAttribute("aria-expanded", String(open));
         }
 
-        function closeHamburger() {
+      function closeHamburger() {
           navMenuDrawer.classList.remove("open");
           btnHamburger.classList.remove("open");
           btnHamburger.setAttribute("aria-expanded", "false");
+          if (document.activeElement && navMenuDrawer.contains(document.activeElement)) btnHamburger.focus();
         }
         btnHamburger.addEventListener("click", function (e) {
           e.stopPropagation();
@@ -4395,51 +4495,85 @@
         // Drawer Open/Close
         document.getElementById("btn-open-catalog").setAttribute("aria-expanded", "false");
         document.getElementById("btn-open-catalog").setAttribute("aria-controls", "catalog-drawer");
-        document.getElementById("btn-toggle-drive").setAttribute("aria-expanded", "false");
+         document.getElementById("btn-toggle-drive").setAttribute("aria-expanded", "true");
         document.getElementById("btn-toggle-drive").setAttribute("aria-controls", "drive-panel");
-        document.getElementById("btn-open-catalog").addEventListener("click", function () {
-          const opening = !drawer.classList.contains("open");
+         document.getElementById("btn-open-catalog").addEventListener("click", function () {
+           catalogOpener = this;
+           const opening = !drawer.classList.contains("open");
           setCatalogOpen(opening);
           if (opening) {
             document.getElementById("btn-close-catalog").focus();
             closeHamburger();
           }
         });
-        document.getElementById("btn-close-catalog").addEventListener("click", function () {
-          setCatalogOpen(false);
-          document.getElementById("btn-open-catalog").focus();
-        });
-        document.getElementById("btn-detail-open-catalog").addEventListener("click", function () {
-          setCatalogOpen(true);
-        });
+         document.getElementById("btn-close-catalog").addEventListener("click", function () {
+           setCatalogOpen(false);
+           catalogOpener.focus();
+         });
+         document.getElementById("catalog-backdrop").addEventListener("click", function () {
+           setCatalogOpen(false);
+           catalogOpener.focus();
+         });
+         document.getElementById("btn-detail-open-catalog").addEventListener("click", function () {
+           catalogOpener = this;
+           setCatalogOpen(true);
+           document.getElementById("btn-close-catalog").focus();
+         });
         document.getElementById("btn-close-detail").addEventListener("click", function () {
           document.getElementById("hotspot-detail-card").style.display = "none";
           hotspotElements.forEach(function (he) { he.el.classList.remove("selected"); });
         });
 
         // Google Drive Panel Toggle inside Drawer
-        document.getElementById("btn-toggle-drive").addEventListener("click", function () {
+         document.getElementById("btn-toggle-drive").addEventListener("click", function () {
           const panel = document.getElementById("drive-panel");
           const open = panel.classList.toggle("open");
-          this.setAttribute("aria-expanded", String(open));
-        });
+           this.setAttribute("aria-expanded", String(open));
+         });
+
+         document.addEventListener("keydown", function (e) {
+           if (!drawer.classList.contains("open")) return;
+           if (e.key === "Escape") {
+             e.preventDefault();
+             setCatalogOpen(false);
+             catalogOpener.focus();
+             return;
+           }
+           if (e.key !== "Tab") return;
+           const focusable = Array.from(drawer.querySelectorAll("button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])"))
+             .filter(function (el) { return !el.disabled && el.offsetParent !== null; });
+           if (!focusable.length) return;
+           const first = focusable[0];
+           const last = focusable[focusable.length - 1];
+           if (e.shiftKey && document.activeElement === first) {
+             e.preventDefault();
+             last.focus();
+           } else if (!e.shiftKey && document.activeElement === last) {
+             e.preventDefault();
+             first.focus();
+           }
+         });
 
         // Catalog Item Actions
-        document.getElementById("catalog-list").addEventListener("click", function (e) {
-          const btn = e.target.closest("button[data-act]");
-          if (!btn) return;
-          const act = btn.getAttribute("data-act");
-          if (act === "inc" || act === "dec") {
-            const item = findCatalogItemById(btn.getAttribute("data-id"));
-            if (!item) return;
-            item.qty = Math.max(0, item.qty + (act === "inc" ? 1 : -1));
-            renderCatalog();
+         document.getElementById("catalog-list").addEventListener("click", function (e) {
+           const btn = e.target.closest("button[data-act]");
+           if (!btn) return;
+           const act = btn.getAttribute("data-act");
+           if (act === "inc" || act === "dec") {
+             const itemId = btn.getAttribute("data-id");
+             const item = findCatalogItemById(itemId);
+             if (!item) return;
+             item.qty = Math.max(0, item.qty + (act === "inc" ? 1 : -1));
+             renderCatalog();
+             const restored = document.querySelector('.qty-btn[data-act="' + act + '"][data-id="' + itemId + '"]');
+             if (restored) restored.focus();
           } else if (act === "locate") {
             const itemId = btn.getAttribute("data-id");
             const view = itemViews[itemId] || targetViews[btn.getAttribute("data-target")];
             if (view) {
-              setCatalogOpen(false);
-              moveCameraTo(view.pos, view.target, false);
+               setCatalogOpen(false);
+               catalogOpener.focus();
+               moveCameraTo(view.pos, view.target, false);
               triggerHighlight(view.ring, view.ringSize, view.ringRot);
             }
           }
@@ -4450,8 +4584,10 @@
           if (!cb) return;
           const item = findCatalogItemById(cb.getAttribute("data-id"));
           if (!item) return;
-          item.owned = cb.checked;
-          renderCatalog();
+           item.owned = cb.checked;
+           renderCatalog();
+           const restored = document.querySelector('input[data-act="own"][data-id="' + cb.getAttribute("data-id") + '"]');
+           if (restored) restored.focus();
         });
       }
 
@@ -4467,9 +4603,8 @@
       }
 
       function animate() {
-        requestAnimationFrame(animate);
-
         if (document.hidden) return;
+        requestAnimationFrame(animate);
 
         const damp = 0.085;
         camState.target.lerp(camState.desiredTarget, damp);
@@ -4496,6 +4631,7 @@
         if (!document.hidden && renderer && scene && camera) {
           renderer.render(scene, camera);
           updateHotspotsProjection();
+          requestAnimationFrame(animate);
         }
       });
 
