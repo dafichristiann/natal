@@ -1460,7 +1460,7 @@
 
       const wallCatalogs = {
         1: {
-          title: "Konsep 1 — Terang Kemuliaan (Total Rp 416.900)",
+          title: "Konsep 1 — Terang Kemuliaan (Total Rp 171.600)",
           items: [
             {
               id: "w1_1",
@@ -1505,7 +1505,7 @@
           ]
         },
         2: {
-          title: "Konsep 2 — Langit Pengharapan (Total Rp 423.300)",
+          title: "Konsep 2 — Langit Pengharapan (Total Rp 178.000)",
           items: [
             {
               id: "w2_1",
@@ -1550,7 +1550,7 @@
           ]
         },
         3: {
-          title: "Konsep 3 — Sukacita Klasik (Total Rp 349.300)",
+          title: "Konsep 3 — Sukacita Klasik (Total Rp 96.400)",
           items: [
             {
               id: "w3_1",
@@ -1595,7 +1595,7 @@
           ]
         },
         4: {
-          title: "Konsep 4 — Betlehem Bersalju TikTok (Total Rp 391.100)",
+          title: "Konsep 4 — Betlehem Bersalju TikTok (Total Rp 139.800)",
           items: [
             {
               id: "w4_1",
@@ -2588,9 +2588,12 @@
             function addBalloonCluster(parent, x, y, z, idx) {
               const r = 0.16 + (idx % 3) * 0.045;
               const b = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 10), bMats[idx % 3]);
-              b.scale.set(1, 1.12, 1);
+              b.scale.set(0.86, 1.18, 0.72);
               b.position.set(x, y, z);
               parent.add(b);
+              const knot = new THREE.Mesh(new THREE.SphereGeometry(r * 0.22, 6, 6), bMats[idx % 3]);
+              knot.position.set(x, y - r * 1.18, z);
+              parent.add(knot);
             }
 
             // Balloon Garland Arches flanking Left & Right of LED Screen + Top Corners
@@ -2620,14 +2623,16 @@
             const dakronMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.92 });
             for (let x = -5.8; x <= 5.8; x += 0.42) {
               if (Math.abs(x) < 1.2) continue;
-              const puff = new THREE.Mesh(new THREE.SphereGeometry(0.24 + (Math.abs(Math.sin(x)) * 0.08), 8, 6), dakronMat);
-              puff.scale.set(1.3, 0.42, 0.9);
+              const puff = new THREE.Mesh(new THREE.SphereGeometry(0.27 + (Math.abs(Math.sin(x)) * 0.09), 8, 6), dakronMat);
+              puff.scale.set(1.35, 0.48, 0.95);
+              puff.rotation.z = Math.sin(x * 2.1) * 0.18;
               puff.position.set(x, 0.88, -6.02);
               mg.add(puff);
             }
             for (let x = -3.1; x <= -0.9; x += 0.34) {
-              const sPuff = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), dakronMat);
-              sPuff.scale.set(1.2, 0.38, 1.0);
+              const sPuff = new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 6), dakronMat);
+              sPuff.scale.set(1.3, 0.44, 1.05);
+              sPuff.rotation.z = Math.sin(x * 3) * 0.2;
               sPuff.position.set(x, 0.88, -7.85);
               mg.add(sPuff);
             }
@@ -3724,7 +3729,8 @@
           const pin = document.createElement("button");
           pin.type = "button";
           pin.className = "hotspot-pin";
-          pin.innerHTML = hs.id + '<span class="hotspot-tooltip">' + hs.label + "</span>";
+          pin.setAttribute("aria-label", hs.label);
+          pin.innerHTML = hs.id + '<span class="hotspot-tooltip" aria-hidden="true">' + hs.label + "</span>";
           pin.addEventListener("click", function (e) {
             e.stopPropagation();
             selectHotspot(hs.id);
@@ -4005,10 +4011,13 @@
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
+        updateHotspotsProjection();
       }
 
       function animate() {
         requestAnimationFrame(animate);
+
+        if (document.hidden) return;
 
         const damp = 0.085;
         camState.target.lerp(camState.desiredTarget, damp);
@@ -4030,6 +4039,13 @@
         renderer.render(scene, camera);
         updateHotspotsProjection();
       }
+
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && renderer && scene && camera) {
+          renderer.render(scene, camera);
+          updateHotspotsProjection();
+        }
+      });
 
       // =========================================================================
       // 18. BOOTSTRAP
