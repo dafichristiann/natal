@@ -1433,9 +1433,9 @@
           {
             id: "m12",
             name: "Banner \"MERRY CHRISTMAS\" Plaid Merah-Hijau (2 Baris)",
-            desc: "Banner gantung klasik 2 baris • Di atas layar LED panggung & Pojok Aksi Kasih.",
+            desc: "Banner gantung klasik 2 baris • Dipasang di Pojok Aksi Kasih.",
             price: 7879,
-            qty: 2,
+            qty: 1,
             owned: false,
             target: "m12",
             url: "https://shopee.co.id/search?keyword=Christmas+Decoration+Banner+Merry+Christmas+Plaid"
@@ -2896,28 +2896,28 @@
           } else if (cNum === 3) {
             // Concept 3: Grand Multi-Tiered Metallic Foil Slinger Swags + LED Curtains + Stage Edge Swags
             // 1) Grand scalloped slinger arch across the TOP of the main LED screen
-            createFluffySlinger(mg, [-4.35, 5.42, -9.5], [0, 5.42, -9.5], "gold", 30, 2, 0.24);
-            createFluffySlinger(mg, [0, 5.42, -9.5], [4.35, 5.42, -9.5], "gold", 30, 2, 0.24);
-            createFluffySlinger(mg, [-4.35, 5.26, -9.47], [0, 5.26, -9.47], "blue", 26, 2, 0.18);
-             createFluffySlinger(mg, [0, 5.26, -9.47], [4.35, 5.26, -9.47], "red", 26, 2, 0.18);
+            createFluffySlinger(mg, [-4.35, 5.28, -9.5], [0, 5.28, -9.5], "gold", 30, 2, 0.24);
+            createFluffySlinger(mg, [0, 5.28, -9.5], [4.35, 5.28, -9.5], "gold", 30, 2, 0.24);
+            createFluffySlinger(mg, [-4.35, 5.14, -9.47], [0, 5.14, -9.47], "blue", 26, 2, 0.18);
+             createFluffySlinger(mg, [0, 5.14, -9.47], [4.35, 5.14, -9.47], "red", 26, 2, 0.18);
 
             [-4.3, 4.3].forEach(function (cx) {
               const cBow = createJumboBow(0xf59e0b);
               cBow.scale.set(1.15, 1.15, 1.15);
-              cBow.position.set(cx, 5.36, -9.42);
+              cBow.position.set(cx, 5.22, -9.42);
               mg.add(cBow);
             });
             const archStar = createStar3D(0.26, 0xfacc15, 0xf59e0b);
-            archStar.position.set(0, 5.48, -9.42);
+            archStar.position.set(0, 5.27, -9.42);
             mg.add(archStar);
 
             // 2) Multi-tiered cascading slinger swags + glowing LED strands on Left & Right Stage Bays
             [-5.6, 5.6].forEach(function (sideX) {
-              createFluffySlinger(mg, [sideX - 1.05, 5.32, -9.46], [sideX + 1.05, 5.32, -9.46], "gold", 18, 2, 0.26);
+              createFluffySlinger(mg, [sideX - 1.05, 5.28, -9.46], [sideX + 1.05, 5.28, -9.46], "gold", 18, 2, 0.26);
                createFluffySlinger(mg, [sideX - 1.05, 4.15, -9.45], [sideX + 1.05, 4.15, -9.45], "green", 18, 2, 0.26);
                createFluffySlinger(mg, [sideX - 1.05, 2.95, -9.44], [sideX + 1.05, 2.95, -9.44], "red", 18, 2, 0.26);
-               createFluffySlinger(mg, [sideX - 1.05, 5.32, -9.44], [sideX - 1.05, 1.35, -9.44], "green", 24, 3, 0.08);
-              createFluffySlinger(mg, [sideX + 1.05, 5.32, -9.44], [sideX + 1.05, 1.35, -9.44], "gold", 24, 3, 0.08);
+                createFluffySlinger(mg, [sideX - 1.05, 5.28, -9.44], [sideX - 1.05, 1.35, -9.44], "green", 24, 3, 0.08);
+               createFluffySlinger(mg, [sideX + 1.05, 5.28, -9.44], [sideX + 1.05, 1.35, -9.44], "gold", 24, 3, 0.08);
 
               const bayStrands = [];
               for (let s = 0; s < 8; s++) {
@@ -3081,9 +3081,6 @@
               wBack.position.set(px, 2.15, 2.81);
               mg.add(wBack);
             });
-            const stageBanner = createShopeeBannerMerryChristmas(0.88);
-            stageBanner.position.set(0, 5.74, -9.44);
-            mg.add(stageBanner);
             const cornerBanner = createShopeeBannerMerryChristmas(0.68);
             cornerBanner.position.set(0, 2.26, 7.55);
             mg.add(cornerBanner);
