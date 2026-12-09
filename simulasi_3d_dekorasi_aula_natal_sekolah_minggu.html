@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Simulasi 3D Dekorasi Natal Sekolah Minggu — KASIH KARUNIA ALLAH SUDAH NYATA (Titus 2:11)</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
@@ -961,7 +961,7 @@
         max-height: calc(100dvh - 150px);
       }
       .close-icon-btn { width: 40px; height: 40px; font-size: 18px; }
-      .qty-btn { width: 34px; height: 34px; font-size: 15px; }
+      .qty-btn { width: 44px; height: 44px; font-size: 15px; }
       .btn-locate, .btn-shopee {
         min-height: 36px;
         padding: 6px 11px;
@@ -969,7 +969,8 @@
         display: inline-flex;
         align-items: center;
       }
-      .hotspot-pin { width: 32px; height: 32px; font-size: 12px; }
+      .hotspot-pin { width: 44px; height: 44px; font-size: 12px; }
+      .owned-label input { width: 22px; height: 22px; }
       .hotspot-pin::after {
         content: "";
         position: absolute;
@@ -979,6 +980,15 @@
         bottom: calc(68px + env(safe-area-inset-bottom));
         left: 8px;
         width: calc(100vw - 16px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
       }
     }
 
@@ -1084,7 +1094,7 @@
   </aside>
 
   <!-- Floating Hotspot Info Popup -->
-  <aside id="hotspot-detail-card" class="glass-panel">
+  <aside id="hotspot-detail-card" class="glass-panel" aria-labelledby="detail-title" aria-live="polite">
     <div class="detail-header">
       <div>
         <span id="detail-badge" class="detail-badge">Titik #1</span>
@@ -1110,7 +1120,7 @@
   </nav>
 
   <!-- Right Drawer: Katalog & RAB + Google Drive -->
-  <aside id="catalog-drawer" class="glass-panel" aria-label="Katalog & RAB">
+  <aside id="catalog-drawer" class="glass-panel" role="dialog" aria-modal="true" aria-label="Katalog & RAB">
     <div class="drawer-header">
       <div>
         <div class="drawer-title">Katalog Hiasan &amp; RAB Marketplace</div>
@@ -1788,9 +1798,12 @@
 
         camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 90);
 
-        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+        const isMobile = window.matchMedia("(max-width: 768px)").matches;
+        renderer = new THREE.WebGLRenderer({ antialias: !(isMobile && (window.devicePixelRatio || 1) > 1), powerPreference: "high-performance" });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.08;
         container.appendChild(renderer.domElement);
@@ -1802,6 +1815,12 @@
         buildAudienceAndTables();
         buildStageAndMainDecor();
         buildThreeWallConcepts();
+        scene.traverse(function (obj) {
+          if (obj.isMesh) {
+            obj.castShadow = obj.userData.importantShadow === true;
+            obj.receiveShadow = true;
+          }
+        });
         buildHighlightRing();
         setupCameraControls(renderer.domElement);
         createHotspotPins();
@@ -1829,6 +1848,14 @@
         // 3. DirectionalLight
         dirLight = new THREE.DirectionalLight(0xfff1d0, 0.72);
         dirLight.position.set(4, 10, 6);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.set(512, 512);
+        dirLight.shadow.camera.left = -12;
+        dirLight.shadow.camera.right = 12;
+        dirLight.shadow.camera.top = 12;
+        dirLight.shadow.camera.bottom = -12;
+        dirLight.shadow.camera.near = 1;
+        dirLight.shadow.camera.far = 35;
         scene.add(dirLight);
 
         // 4. PointLight (Stage Left / Manger Warm Accent)
@@ -2492,10 +2519,10 @@
               for (let i = 0; i < 24; i++) {
                 const xOff = sideX - 1.15 + i * 0.1;
                 const strip = new THREE.Mesh(
-                  new THREE.BoxGeometry(0.048, 4.25, 0.008),
+                 new THREE.BoxGeometry(0.048, 1.0, 0.008),
                   i % 2 === 0 ? foilBlueMat : altMat
                 );
-                strip.position.set(xOff, 3.2, -9.54 + (i % 3) * 0.012);
+               strip.position.set(xOff, 4.82, -9.54 + (i % 3) * 0.012);
                 strip.rotation.y = (i % 2 === 0 ? 0.12 : -0.12);
                 mg.add(strip);
               }
@@ -2658,6 +2685,7 @@
         const ballGeo = new THREE.SphereGeometry(0.072, 10, 10);
         const capGeo = new THREE.CylinderGeometry(0.018, 0.022, 0.025, 6);
         const treeWirePts = [];
+        const treeLedPositions = [];
 
         for (let i = 0; i < 24; i++) {
           const hNorm = i / 24;
@@ -2673,14 +2701,15 @@
           cap.position.set(Math.cos(ang) * rad, y + 0.075, Math.sin(ang) * rad);
           treeGroup.add(cap);
 
-          const wx = -4.05 + Math.cos(ang + 0.5) * (rad + 0.04);
-          const wy = 0.85 + y + 0.06;
-          const wz = -8.25 + Math.sin(ang + 0.5) * (rad + 0.04);
-          ledPositions.push(wx, wy, wz);
-          treeWirePts.push(new THREE.Vector3(wx, wy, wz));
+          const localX = Math.cos(ang + 0.5) * (rad + 0.04);
+          const wy = y + 0.06;
+          const localZ = Math.sin(ang + 0.5) * (rad + 0.04);
+          treeLedPositions.push(localX, wy, localZ);
+          treeWirePts.push(new THREE.Vector3(localX, wy, localZ));
         }
         const treeWireMat = new THREE.LineBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.48 });
-        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(treeWirePts), treeWireMat));
+        treeGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(treeWirePts), treeWireMat));
+        treeGroup.add(createLedPoints(treeLedPositions, 0xffe49e, 0.075));
 
         [[0.62, 1.48, 0.52], [-0.48, 2.15, 0.48]].forEach(function (bp) {
           const bow = createJumboBow();
@@ -2733,8 +2762,23 @@
         roofR.rotation.z = -0.56;
         stableGroup.add(roofR);
 
+        const thatchMat = new THREE.MeshStandardMaterial({ color: 0xb7791f, roughness: 1 });
+        const thatchRoofL = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.14, 1.25), thatchMat);
+        thatchRoofL.position.set(-0.52, 2.34, 0);
+        thatchRoofL.rotation.z = 0.56;
+        stableGroup.add(thatchRoofL);
+        const thatchRoofR = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.14, 1.25), thatchMat);
+        thatchRoofR.position.set(0.52, 2.34, 0);
+        thatchRoofR.rotation.z = -0.56;
+        stableGroup.add(thatchRoofR);
+        [-0.7, 0, 0.7].forEach(function (x) {
+          const stableBack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.35, 0.08), woodMat);
+          stableBack.position.set(x, 1.1, 0.5);
+          stableGroup.add(stableBack);
+        });
+
         const stableStar = createStar3D(0.22);
-        stableStar.position.set(0, 2.9, 0.04);
+        stableStar.position.set(0, 2.66, 0.04);
         stableGroup.add(stableStar);
 
         // Tumblr lights along stable frame (centered at x = -2.0, z = -8.1)
@@ -3547,8 +3591,9 @@
         });
       }
 
-      function updateCameraPosition() {
-        const offset = new THREE.Vector3().setFromSpherical(camState.spherical);
+        const cameraOffset = new THREE.Vector3();
+        function updateCameraPosition() {
+          const offset = cameraOffset.setFromSpherical(camState.spherical);
         camera.position.copy(camState.target).add(offset);
         camera.lookAt(camState.target);
       }
@@ -3595,6 +3640,7 @@
         }, { passive: false });
 
         dom.addEventListener("touchstart", function (e) {
+          e.preventDefault();
           if (e.touches.length === 1) {
             camState.isDragging = true;
             camState.dragMode = "orbit";
@@ -3604,9 +3650,10 @@
             camState.isDragging = false;
             camState.pinchDist = getTouchDist(e.touches[0], e.touches[1]);
           }
-        }, { passive: true });
+        }, { passive: false });
 
         dom.addEventListener("touchmove", function (e) {
+          e.preventDefault();
           if (e.touches.length === 1 && camState.isDragging) {
             const dx = e.touches[0].clientX - camState.prevX;
             const dy = e.touches[0].clientY - camState.prevY;
@@ -3628,12 +3675,24 @@
             }
             camState.pinchDist = dist;
           }
-        }, { passive: true });
+        }, { passive: false });
 
-        dom.addEventListener("touchend", function () {
+        dom.addEventListener("touchend", function (e) {
+          camState.pinchDist = 0;
+          if (e.touches.length === 1) {
+            camState.isDragging = true;
+            camState.dragMode = "orbit";
+            camState.prevX = e.touches[0].clientX;
+            camState.prevY = e.touches[0].clientY;
+          } else {
+            camState.isDragging = false;
+          }
+        }, { passive: false });
+
+        dom.addEventListener("touchcancel", function () {
           camState.isDragging = false;
           camState.pinchDist = 0;
-        });
+        }, { passive: false });
       }
 
       function getTouchDist(t1, t2) {
