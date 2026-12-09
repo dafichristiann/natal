@@ -2898,19 +2898,19 @@
         const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde2c4, roughness: 0.6 });
 
         const trough = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.24, 0.46), woodMat);
-        trough.position.y = 0.42;
+        trough.position.y = 0.12;
         stableGroup.add(trough);
 
         const hayMound = new THREE.Mesh(new THREE.SphereGeometry(0.44, 10, 7), hayMat);
         hayMound.scale.set(1.05, 0.36, 0.56);
-        hayMound.position.y = 0.54;
+        hayMound.position.y = 0.24;
         stableGroup.add(hayMound);
 
         // Crisscrossing natural dried straw stalks
         const strawGeo = new THREE.CylinderGeometry(0.008, 0.01, 0.42, 4);
         for (let st = 0; st < 14; st++) {
           const stalk = new THREE.Mesh(strawGeo, hayMat);
-          stalk.position.set(-0.28 + (st % 7) * 0.09, 0.57, -0.14 + (st % 3) * 0.14);
+          stalk.position.set(-0.28 + (st % 7) * 0.09, 0.27, -0.14 + (st % 3) * 0.14);
           stalk.rotation.z = Math.PI / 2 + (st % 2 === 0 ? 0.28 : -0.28);
           stalk.rotation.y = (st * 0.65);
           stableGroup.add(stalk);
@@ -2918,11 +2918,11 @@
 
         const swaddle = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 0.34, 8), whiteClothMat);
         swaddle.rotation.z = Math.PI / 2;
-        swaddle.position.set(0.04, 0.65, 0);
+        swaddle.position.set(0.04, 0.35, 0);
         stableGroup.add(swaddle);
 
         const babyHead = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), skinMat);
-        babyHead.position.set(-0.16, 0.67, 0);
+        babyHead.position.set(-0.16, 0.37, 0);
         stableGroup.add(babyHead);
 
         stableGroup.position.set(-2.0, 0.85, -8.1);
