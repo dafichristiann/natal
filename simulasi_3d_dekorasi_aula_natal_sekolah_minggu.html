@@ -1661,16 +1661,6 @@
             owned: false,
             target: "pillar",
             url: "https://id.shp.ee/hHwnc2NG"
-          },
-          {
-            id: "m4_8",
-            name: "Pagar Putih Mini Dekorasi Photobooth (Set 4 pcs)",
-            desc: "Pagar putih ringan • Pagar manis di depan Pojok Aksi Kasih (inspirasi TikTok).",
-            price: 7500,
-            qty: 4,
-            owned: false,
-            target: "actionCorner",
-            url: "https://shopee.co.id/search?keyword=Pagar+Putih+Mini+Dekorasi+Natal+Plastik"
           }
         ]
       };
@@ -1900,7 +1890,6 @@
         m3_1: { pos: [0, 3.3, -1.0], target: [0, 3.4, -9.4], ring: [0, 5.4, -9.35], ringRot: [0, 0, 0], ringSize: 1.5 },
         m4_1: { pos: [-2.6, 3.4, -4.0], target: [-4.6, 3.3, -9.4], ring: [-4.6, 3.3, -9.2], ringRot: [0, 0, 0], ringSize: 1.3 },
         m4_2: { pos: [0.5, 2.0, -3.2], target: [-2.2, 0.95, -6.2], ring: [-2.2, 0.92, -6.02], ringSize: 1.4 },
-        m4_8: { pos: [-1.8, 1.35, 10.6], target: [-2.4, 0.45, 8.15], ring: [-2.4, 0.45, 8.18], ringRot: [0, 0, 0], ringSize: 0.95 },
         w1_2: { pos: [-3.4, 3.9, 1.8], target: [-7.16, 3.9, 2.2], ring: [-7.16, 3.7, 2.2], ringRot: [0, Math.PI / 2, 0], ringSize: 0.7 },
         w1_3: { pos: [3.2, 2.4, -0.4], target: [7.28, 2.15, -0.4], ring: [7.22, 2.15, -0.4], ringRot: [0, -Math.PI / 2, 0], ringSize: 0.85 },
         w1_4: { pos: [3.2, 2.4, -0.4], target: [7.22, 2.15, -0.4], ring: [7.2, 2.15, -0.4], ringRot: [0, -Math.PI / 2, 0], ringSize: 0.7 },
@@ -3111,26 +3100,6 @@
               sPuff.position.set(x, 0.88, -7.52);
               mg.add(sPuff);
             }
-
-            // White Mini PVC Picket Fence with Pointed Tips & Dual Rails (matches Shopee photo)
-            const fenceMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
-            const tipGeo = new THREE.ConeGeometry(0.052, 0.09, 4);
-             [-2.4, 2.4].forEach(function (fx) {
-              [0.18, 0.42].forEach(function (ry) {
-                const rail = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.04, 0.025), fenceMat);
-                rail.position.set(fx, ry, 8.14);
-                mg.add(rail);
-              });
-              for (let p = -0.75; p <= 0.75; p += 0.25) {
-                const picket = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.52, 0.028), fenceMat);
-                picket.position.set(fx + p, 0.26, 8.15);
-                mg.add(picket);
-                const tip = new THREE.Mesh(tipGeo, fenceMat);
-                tip.rotation.y = Math.PI / 4;
-                tip.position.set(fx + p, 0.56, 8.15);
-                mg.add(tip);
-               }
-             });
 
              // Simple Bethlehem facade around the shared manger: timber posts, gable roof, and star.
              const stableWood = new THREE.MeshStandardMaterial({ color: 0x7c4a2d, roughness: 0.88 });
